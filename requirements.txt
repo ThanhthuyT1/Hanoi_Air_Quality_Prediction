@@ -1,0 +1,10 @@
+requests
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+flask
+flask-cors
+python-dotenv
+joblib
