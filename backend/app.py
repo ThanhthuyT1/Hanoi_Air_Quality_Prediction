@@ -4,7 +4,7 @@ import math
 import joblib
 import numpy as np
 import pandas as pd
-
+import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from flask import Flask, request, jsonify
@@ -32,7 +32,12 @@ HISTORY_PATH = os.path.join(
     "processed",
     "hanoi_pm25_historical_hourly.csv"
 )
-
+LIVE_DB_PATH = os.path.join(
+    BASE_DIR,
+    "data",
+    "live",
+    "openaq_live.db"
+)
 
 # ==================================================
 # 2. DANH SÁCH TRẠM
@@ -154,6 +159,115 @@ def load_history_data():
 # ==================================================
 # 6. ĐÁNH GIÁ CHẤT LƯỢNG KHÔNG KHÍ THEO PM2.5
 # ==================================================
+# ==================================================
+# ĐỌC DỮ LIỆU PM2.5 TỪ SQLITE
+# ==================================================
+
+def load_live_data(station_id):
+
+    if not os.path.exists(LIVE_DB_PATH):
+        raise FileNotFoundError(
+            f"Không tìm thấy database: {LIVE_DB_PATH}"
+        )
+
+    conn = sqlite3.connect(LIVE_DB_PATH)
+
+    try:
+        df = pd.read_sql_query(
+            """
+            SELECT
+                sensor_id,
+                datetime_utc,
+                pm25_mean,
+                unit,
+                fetched_at
+            FROM pm25_hourly
+            WHERE sensor_id = ?
+            ORDER BY datetime_utc ASC
+            """,
+            conn,
+            params=(station_id,)
+        )
+    finally:
+        conn.close()
+
+    if df.empty:
+        return df
+
+    df["datetime_utc"] = pd.to_datetime(
+        df["datetime_utc"],
+        utc=True,
+        errors="coerce"
+    )
+
+    df["pm25_mean"] = pd.to_numeric(
+        df["pm25_mean"],
+        errors="coerce"
+    )
+
+    df = df.dropna(
+        subset=["datetime_utc", "pm25_mean"]
+    )
+
+    df = df[df["pm25_mean"] >= 0]
+
+    return df.sort_values(
+        "datetime_utc"
+    ).reset_index(drop=True)
+
+# ==================================================
+# LẤY 25 GIỜ DỮ LIỆU HỢP LỆ ĐỂ DỰ ĐOÁN
+# ==================================================
+
+def get_latest_25_hours(station_id):
+
+    df = load_live_data(station_id)
+
+    if len(df) < 25:
+        raise ValueError(
+            f"Trạm chỉ có {len(df)} bản ghi, cần tối thiểu 25 giờ."
+        )
+
+    latest_25 = df.tail(25).copy()
+
+    timestamps = latest_25["datetime_utc"].sort_values()
+
+    differences = timestamps.diff().dropna()
+
+    if not differences.eq(pd.Timedelta(hours=1)).all():
+        raise ValueError(
+            "Dữ liệu không có đủ 25 giờ liên tiếp."
+        )
+
+    latest_time = timestamps.iloc[-1].to_pydatetime()
+
+    now = datetime.now(timezone.utc)
+
+    age_hours = (now - latest_time).total_seconds() / 3600
+
+    if age_hours > 2:
+        raise ValueError(
+            f"Dữ liệu mới nhất đã cũ {age_hours:.2f} giờ. "
+            "Không thể thực hiện dự đoán."
+        )
+
+    target_time = latest_time + timedelta(hours=1)
+
+    if target_time <= now:
+        raise ValueError(
+            "Giờ cần dự đoán đã qua. "
+            "Vui lòng chờ dữ liệu đo mới từ OpenAQ."
+        )
+
+    values = latest_25["pm25_mean"].astype(float).tolist()
+
+    return {
+        "values": values,
+        "timestamp": latest_time.isoformat(),
+        "latest_time": latest_time,
+        "target_time": target_time,
+        "age_hours": age_hours
+    }
 
 def classify_pm25(pm25):
 
@@ -358,13 +472,8 @@ def get_stations():
 
 @app.route("/api/history", methods=["GET"])
 def get_history():
-
     try:
-
-        station_id = request.args.get(
-            "station_id",
-            "13502151"
-        )
+        station_id = request.args.get("station_id", "13502151")
 
         try:
             station_id = int(station_id)
@@ -380,36 +489,69 @@ def get_history():
                 "message": "Không tìm thấy trạm."
             }), 400
 
-        df = load_history_data()
-
-        df = df[
-            df["sensor_id"] == station_id
+        # Đọc dữ liệu lịch sử từ CSV
+        history_df = load_history_data()
+        history_df = history_df[
+            history_df["sensor_id"] == station_id
         ].copy()
 
-        df = df.sort_values("datetime_utc")
+        # Đọc dữ liệu mới từ SQLite
+        live_df = load_live_data(station_id)
 
-        if df.empty:
+        # Chuẩn hóa dữ liệu hai nguồn
+        columns = ["sensor_id", "datetime_utc", "pm25_mean",
+                   "coverage_percent"]
+
+        if "coverage_percent" not in history_df.columns:
+            history_df["coverage_percent"] = None
+
+        if not live_df.empty:
+            live_df = live_df.copy()
+            live_df["coverage_percent"] = None
+
+        # Gộp dữ liệu, ưu tiên OpenAQ SQLite khi trùng thời điểm
+        frames = []
+
+        if not history_df.empty:
+            frames.append(history_df[columns])
+
+        if not live_df.empty:
+            frames.append(live_df[columns])
+
+        if not frames:
             return jsonify({
                 "success": True,
                 "station_id": str(station_id),
                 "station_name": STATIONS[station_id],
                 "total_records": 0,
+                "data_source": "Historical CSV + OpenAQ SQLite",
                 "data": []
             })
 
-        # Lấy 168 giờ gần nhất tính từ thời điểm cuối file
-        latest_time = df["datetime_utc"].max()
+        df = pd.concat(frames, ignore_index=True)
 
+        df["datetime_utc"] = pd.to_datetime(
+            df["datetime_utc"], utc=True
+        )
+
+        df = df.dropna(subset=["datetime_utc", "pm25_mean"])
+
+        df = df.drop_duplicates(
+            subset=["sensor_id", "datetime_utc"],
+            keep="last"
+        )
+
+        df = df.sort_values("datetime_utc")
+
+        # Lấy 168 giờ gần nhất tính từ bản ghi mới nhất
+        latest_time = df["datetime_utc"].max()
         start_time = latest_time - timedelta(hours=168)
 
-        df = df[
-            df["datetime_utc"] >= start_time
-        ]
+        df = df[df["datetime_utc"] >= start_time]
 
         records = []
 
         for _, row in df.iterrows():
-
             local_time = row["datetime_utc"].tz_convert(
                 "Asia/Ho_Chi_Minh"
             )
@@ -432,12 +574,11 @@ def get_history():
             "station_name": STATIONS[station_id],
             "total_records": len(records),
             "latest_time": latest_time.isoformat(),
-            "data_source": "Historical CSV",
+            "data_source": "Historical CSV + OpenAQ SQLite",
             "data": records
         })
 
     except Exception as error:
-
         app.logger.exception("History API error")
 
         return jsonify({
@@ -455,16 +596,7 @@ def get_history():
 def get_latest_input():
 
     try:
-
-        station_id = request.args.get("station_id", "")
-
-        try:
-            station_id = int(station_id)
-        except (ValueError, TypeError):
-            return jsonify({
-                "success": False,
-                "message": "Mã trạm không hợp lệ."
-            }), 400
+        station_id = int(request.args.get("station_id", ""))
 
         if station_id not in STATIONS:
             return jsonify({
@@ -472,95 +604,49 @@ def get_latest_input():
                 "message": "Không tìm thấy trạm."
             }), 400
 
-        df = load_history_data()
+        result = get_latest_25_hours(station_id)
 
-        df = df[
-            df["sensor_id"] == station_id
-        ].copy()
-
-        df = df.sort_values("datetime_utc")
-
-        if df.empty:
-            return jsonify({
-                "success": False,
-                "message": "Trạm chưa có dữ liệu."
-            }), 404
-
-        # Tìm chuỗi giờ liên tiếp tính từ bản ghi mới nhất
-        continuous_rows = [df.iloc[-1]]
-
-        for i in range(len(df) - 1, 0, -1):
-
-            current_time = df.iloc[i]["datetime_utc"]
-            previous_time = df.iloc[i - 1]["datetime_utc"]
-
-            if current_time - previous_time == pd.Timedelta(hours=1):
-                continuous_rows.append(df.iloc[i - 1])
-            else:
-                break
-
-        continuous_rows.reverse()
-
-        if len(continuous_rows) < 25:
-
-            return jsonify({
-                "success": False,
-                "message": (
-                    "Không có đủ 25 giờ liên tiếp gần nhất. "
-                    "Dữ liệu có khoảng trống theo thời gian."
-                ),
-                "available_consecutive_hours": len(continuous_rows)
-            }), 400
-
-        latest_25 = continuous_rows[-25:]
-
-        values = [
-            round(float(row["pm25_mean"]), 2)
-            for row in latest_25
-        ]
-
-        timestamps = [
-            row["datetime_utc"].isoformat()
-            for row in latest_25
-        ]
-
-        latest_time = latest_25[-1]["datetime_utc"]
-
-        local_time = latest_time.tz_convert(
-            "Asia/Ho_Chi_Minh"
+        latest_time = result["latest_time"]
+        local_time = latest_time.astimezone(
+            timezone(timedelta(hours=7))
         )
 
+        timestamps = [
+            (
+                latest_time - timedelta(hours=24 - i)
+            ).isoformat()
+            for i in range(25)
+        ]
+
         return jsonify({
-
             "success": True,
-
             "station_id": str(station_id),
-
             "station_name": STATIONS[station_id],
-
-            "values": values,
-
+            "values": [
+                round(float(value), 2)
+                for value in result["values"]
+            ],
             "timestamps": timestamps,
-
-            "timestamp": latest_time.isoformat(),
-
+            "timestamp": result["timestamp"],
             "latest_time_local": local_time.isoformat(),
-
-            "total_values": len(values),
-
-            "data_source": "Historical CSV",
-
-            "message": "Đã lấy đủ 25 giờ dữ liệu liên tiếp."
-
+            "total_values": 25,
+            "data_source": "OpenAQ SQLite",
+            "data_age_hours": round(result["age_hours"], 2),
+            "message": "Đã lấy đủ 25 giờ dữ liệu OpenAQ liên tiếp."
         })
 
-    except Exception as error:
+    except ValueError as error:
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 409
 
+    except Exception as error:
         app.logger.exception("Latest input API error")
 
         return jsonify({
             "success": False,
-            "message": "Không thể lấy dữ liệu tự động.",
+            "message": "Không thể lấy dữ liệu OpenAQ.",
             "error": str(error)
         }), 500
 
@@ -573,7 +659,6 @@ def get_latest_input():
 def predict():
 
     try:
-
         data = request.get_json(silent=True)
 
         if not isinstance(data, dict):
@@ -582,12 +667,8 @@ def predict():
                 "message": "Dữ liệu gửi lên không hợp lệ."
             }), 400
 
-        station_id = data.get("station_id")
-        values = data.get("values")
-        timestamp = data.get("timestamp")
-
         try:
-            station_id = int(station_id)
+            station_id = int(data.get("station_id"))
         except (ValueError, TypeError):
             return jsonify({
                 "success": False,
@@ -600,41 +681,18 @@ def predict():
                 "message": "Không tìm thấy trạm."
             }), 400
 
-        if not isinstance(values, list) or len(values) != 25:
-            return jsonify({
-                "success": False,
-                "message": (
-                    "Cần cung cấp đúng 25 giá trị PM2.5 "
-                    "theo thứ tự từ cũ nhất đến mới nhất."
-                )
-            }), 400
+        # Server tự lấy dữ liệu mới nhất từ SQLite
+        live_data = get_latest_25_hours(station_id)
 
-        try:
-            values = [
-                float(value) for value in values
-            ]
-        except (ValueError, TypeError):
-            return jsonify({
-                "success": False,
-                "message": "Giá trị PM2.5 phải là số."
-            }), 400
+        values = live_data["values"]
+        data_timestamp = live_data["timestamp"]
+        target_time = live_data["target_time"]
 
-        if not all(np.isfinite(value) for value in values):
-            return jsonify({
-                "success": False,
-                "message": "Dữ liệu chứa giá trị không hợp lệ."
-            }), 400
-
-        if any(value < 0 for value in values):
-            return jsonify({
-                "success": False,
-                "message": "PM2.5 không được nhỏ hơn 0."
-            }), 400
-
-        features, current_time = create_features(
+        # Tạo 15 đặc trưng theo đúng cấu trúc mô hình đã huấn luyện
+        features, feature_time = create_features(
             values,
             station_id,
-            timestamp
+            data_timestamp
         )
 
         input_df = pd.DataFrame(
@@ -642,46 +700,39 @@ def predict():
             columns=FEATURE_COLUMNS
         )
 
-        prediction = float(
-            model.predict(input_df)[0]
-        )
-
+        prediction = float(model.predict(input_df)[0])
         prediction = max(0.0, prediction)
 
         air_quality = classify_pm25(prediction)
 
-        target_time = current_time + timedelta(hours=1)
+        # Thời gian thực tế server thực hiện dự đoán
+        prediction_time = datetime.now(timezone.utc)
 
         return jsonify({
-
             "success": True,
-
             "station_id": str(station_id),
-
             "station_name": STATIONS[station_id],
-
             "current_pm25": round(values[-1], 2),
-
             "predicted_pm25_next_hour": round(prediction, 2),
-
             "air_quality": air_quality,
-
             "air_quality_level": air_quality["level"],
-
             "unit": "µg/m³",
-
-            "prediction_time": current_time.isoformat(),
-
+            "measurement_time": data_timestamp,
+            "prediction_time": prediction_time.isoformat(),
             "target_time": target_time.isoformat(),
-
-            "model": "XGBoost Tuned",
-
-            "data_timestamp": current_time.isoformat()
-
+            "data_timestamp": data_timestamp,
+            "data_age_hours": round(live_data["age_hours"], 2),
+            "data_source": "OpenAQ SQLite",
+            "model": "XGBoost Tuned"
         })
 
-    except Exception as error:
+    except ValueError as error:
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 409
 
+    except Exception as error:
         app.logger.exception("Prediction error")
 
         return jsonify({
@@ -690,10 +741,6 @@ def predict():
             "error": str(error)
         }), 500
 
-
-# ==================================================
-# 14. CHẠY SERVER
-# ==================================================
 
 if __name__ == "__main__":
 

@@ -14,3 +14,16 @@ __pycache__/
 
 # Jupyter
 .ipynb_checkpoints/
+# Local backups and server copies
+*.server
+*.windows-backup
+*.backup
+
+# Live database
+data/live/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python logs
+*.log

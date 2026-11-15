@@ -626,7 +626,17 @@ async function predictPM25() {
             </p>
 
             <p>
-                <strong>Thời điểm dự đoán:</strong>
+                <strong>Thời điểm đo gần nhất:</strong>
+                ${escapeHTML(formatDateTime(result.measurement_time))}
+            </p>
+
+            <p>
+                <strong>Thời điểm thực hiện dự đoán:</strong>
+                ${escapeHTML(formatDateTime(result.prediction_time))}
+            </p>
+
+            <p>
+                <strong>Thời điểm dự báo:</strong>
                 ${escapeHTML(formatDateTime(result.target_time))}
             </p>
 
