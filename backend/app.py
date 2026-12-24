@@ -265,9 +265,9 @@ def get_latest_25_hours(station_id):
 
     target_time = latest_time + timedelta(hours=1)
 
-    if target_time <= now:
+    if target_time + timedelta(hours=1) <= now:
         raise ValueError(
-            "Giờ cần dự đoán đã qua. "
+            "Khoảng thời gian cần dự đoán đã kết thúc. "
             "Vui lòng chờ dữ liệu đo mới từ OpenAQ."
         )
 
@@ -930,6 +930,85 @@ def get_clustering_results():
 # 13. API TỰ ĐỘNG LẤY 25 GIỜ DỮ LIỆU LIÊN TIẾP
 # ==================================================
 
+
+@app.route("/api/station-status", methods=["GET"])
+def get_station_status():
+    try:
+        statuses = []
+        now = datetime.now(timezone.utc)
+
+        for station_id, station_name in STATIONS.items():
+            df = load_live_data(station_id)
+
+            if df.empty:
+                statuses.append({
+                    "station_id": str(station_id),
+                    "station_name": station_name,
+                    "can_predict": False,
+                    "status": "no_data",
+                    "consecutive_hours": 0,
+                    "missing_hours": 25,
+                    "data_age_hours": None,
+                    "message": "Chưa có dữ liệu đo."
+                })
+                continue
+
+            timestamps = pd.to_datetime(
+                df["datetime_utc"], utc=True
+            ).sort_values().drop_duplicates()
+
+            latest_time = timestamps.iloc[-1].to_pydatetime()
+            age_hours = max(
+                0, (now - latest_time).total_seconds() / 3600
+            )
+
+            consecutive_hours = 1
+            for i in range(len(timestamps) - 1, 0, -1):
+                diff = timestamps.iloc[i] - timestamps.iloc[i - 1]
+                if diff == pd.Timedelta(hours=1):
+                    consecutive_hours += 1
+                else:
+                    break
+
+            missing_hours = max(0, 25 - consecutive_hours)
+            can_predict = consecutive_hours >= 25 and age_hours <= 2
+
+            if age_hours > 2:
+                status = "stale"
+                message = "Dữ liệu mới nhất đã quá cũ."
+            elif consecutive_hours < 25:
+                status = "insufficient"
+                message = f"Còn thiếu {missing_hours} giờ liên tiếp để dự đoán."
+            else:
+                status = "ready"
+                message = "Đủ dữ liệu để dự đoán."
+
+            statuses.append({
+                "station_id": str(station_id),
+                "station_name": station_name,
+                "can_predict": can_predict,
+                "status": status,
+                "consecutive_hours": consecutive_hours,
+                "missing_hours": missing_hours,
+                "latest_time": latest_time.isoformat(),
+                "data_age_hours": round(age_hours, 2),
+                "message": message
+            })
+
+        return jsonify({
+            "success": True,
+            "stations": statuses
+        })
+
+    except Exception as error:
+        app.logger.exception("Station status API error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể kiểm tra trạng thái dữ liệu các trạm.",
+            "error": str(error)
+        }), 500
+
+
 @app.route("/api/latest-input", methods=["GET"])
 def get_latest_input():
 
@@ -1159,6 +1238,13 @@ def upsert_vps_rows(station_id, rows):
 @app.route("/api/sync-live", methods=["POST"])
 def sync_live_from_vps():
     """Đồng bộ dữ liệu từ API VPS vào SQLite local; không sửa dữ liệu trên VPS."""
+
+    if os.environ.get("RUNNING_ON_VPS") == "1":
+        return jsonify({
+            "success": False,
+            "message": "VPS không cần đồng bộ dữ liệu ngược về chính nó."
+        }), 200
+
     summaries = []
     changed_ids = []
     errors = []

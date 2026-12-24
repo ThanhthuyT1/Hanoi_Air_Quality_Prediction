@@ -85,15 +85,37 @@ async function loadStations() {
             );
         }
 
-        // Lưu thông tin trạng thái của các trạm
+        // Lấy trạng thái dữ liệu thực tế từ API mới
+        const statusResponse = await fetch(`${API_URL}/station-status`);
+        const statusResult = await statusResponse.json();
+
         const stationsMap = new Map();
 
-        result.stations.forEach(station => {
-            stationsMap.set(
-                String(station.station_id),
-                station
-            );
-        });
+        if (statusResponse.ok && statusResult.success) {
+            statusResult.stations.forEach(item => {
+                const labels = {
+                    ready: "Sẵn sàng dự đoán",
+                    insufficient: "Chưa đủ dữ liệu liên tiếp",
+                    stale: "Dữ liệu đã cũ",
+                    no_data: "Chưa có dữ liệu"
+                };
+
+                const classes = {
+                    ready: "fresh",
+                    insufficient: "waiting",
+                    stale: "stale",
+                    no_data: "no_data"
+                };
+
+                stationsMap.set(String(item.station_id), {
+                    ...item,
+                    status: classes[item.status] || "unknown",
+                    status_label: labels[item.status] || "Không xác định",
+                    status_message: item.message,
+                    age_hours: item.data_age_hours
+                });
+            });
+        }
 
         // Tải danh sách trạm vào dropdown
         stationSelect.innerHTML = "";
@@ -1249,6 +1271,30 @@ async function predictPM25() {
 
     const stationId = stationSelect.value;
 
+    // Kiểm tra điều kiện dữ liệu trước khi dự đoán
+    try {
+        const statusResponse = await fetch(`${API_URL}/station-status`);
+        const statusResult = await statusResponse.json();
+
+        if (!statusResponse.ok || !statusResult.success) {
+            throw new Error("Không thể kiểm tra trạng thái dữ liệu trạm.");
+        }
+
+        const stationStatus = statusResult.stations.find(
+            item => String(item.station_id) === String(stationId)
+        );
+
+        if (!stationStatus || !stationStatus.can_predict) {
+            showNotification(
+                stationStatus?.message || "Trạm chưa đủ điều kiện dự đoán."
+            );
+            return;
+        }
+    } catch (error) {
+        showNotification(error.message);
+        return;
+    }
+
     const input = inputElement.value.trim();
 
     if (!input) {
@@ -1340,6 +1386,33 @@ async function predictPM25() {
 
         }
 
+        // Xác định khoảng thời gian dự báo
+        const targetStart = new Date(result.target_time);
+        const targetEnd = new Date(targetStart.getTime() + 60 * 60 * 1000);
+
+        const formatHour = date => date.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+            timeZone: "Asia/Ho_Chi_Minh"
+        });
+
+        const formatDate = date => date.toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            timeZone: "Asia/Ho_Chi_Minh"
+        });
+
+        const predictionPeriodLabel = document.querySelector(
+            "#predictionResult > p"
+        );
+
+        if (predictionPeriodLabel) {
+            predictionPeriodLabel.textContent =
+                `PM2.5 dự báo trong khoảng ${formatHour(targetStart)}–${formatHour(targetEnd)} ngày ${formatDate(targetStart)}`;
+        }
+
         // Hiển thị giá trị dự đoán
         resultValue.textContent = Number(
             result.predicted_pm25_next_hour
@@ -1404,8 +1477,7 @@ async function predictPM25() {
                 </p>
 
                 <small style="color: #64748b;">
-                    Phân loại tham khảo theo nồng độ PM2.5 dự đoán
-                    trong 1 giờ, không phải VN_AQI chính thức.
+                    Phân loại tham khảo theo nồng độ PM2.5 dự báo trong khoảng thời gian trên, không phải VN_AQI chính thức.
                 </small>
 
             </div>
@@ -1436,8 +1508,8 @@ async function predictPM25() {
             </p>
 
             <p>
-                <strong>Thời điểm dự báo:</strong>
-                ${escapeHTML(formatDateTime(result.target_time))}
+                <strong>Khoảng thời gian dự báo:</strong>
+                ${formatHour(targetStart)}–${formatHour(targetEnd)} ngày ${formatDate(targetStart)}
             </p>
 
             <p>
