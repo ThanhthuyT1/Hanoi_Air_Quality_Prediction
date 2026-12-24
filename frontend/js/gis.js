@@ -29,9 +29,10 @@ function initializeGISMap() {
         scrollWheelZoom: true
     }).setView([21.0285, 105.8542], 10);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    // Esri World Street Map: OpenStreetMap tile requests were blocked on this VPS.
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        attribution: 'Tiles &copy; Esri'
     }).addTo(gisMapInstance);
 
     gisMarkersLayer = L.featureGroup().addTo(gisMapInstance);

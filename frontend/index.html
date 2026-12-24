@@ -25,6 +25,52 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 
+    <!-- GIS panel: compact accordion layout -->
+    <style>
+        .gis-analysis-panel .gis-nearest-panel {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .gis-analysis-panel .gis-nearest-panel h6 {
+            color: #1d4ed8;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .gis-analysis-panel .gis-tool-accordion {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: #fff;
+            overflow: hidden;
+        }
+        .gis-analysis-panel .gis-tool-accordion summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 13px 14px;
+            font-weight: 650;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .gis-analysis-panel .gis-tool-accordion summary::-webkit-details-marker { display: none; }
+        .gis-analysis-panel .gis-tool-accordion summary::after {
+            content: '+';
+            color: #2563eb;
+            font-size: 20px;
+            line-height: 1;
+        }
+        .gis-analysis-panel .gis-tool-accordion[open] summary::after { content: '−'; }
+        .gis-analysis-panel .gis-tool-content { padding: 0 14px 14px; }
+        .gis-analysis-panel .gis-tool-content > :last-child { margin-bottom: 0 !important; }
+        .gis-analysis-panel .gis-tool-content p { margin-bottom: 10px; }
+        .gis-analysis-panel .gis-analysis-result { overflow-wrap: anywhere; }
+    </style>
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -668,77 +714,80 @@
                     </div>
 
                     <aside class="gis-analysis-panel">
-                        <h6><i class="bi bi-building me-2"></i>Phân tích theo phường/xã</h6>
-                        <p>Chồng lớp ranh giới hành chính cấp xã hiện hành và đếm số địa điểm quan trắc nằm trong từng đơn vị.</p>
-                        <button id="gisToggleWardDensity" class="btn btn-outline-primary w-100 mb-2" type="button">
-                            <i class="bi bi-grid-3x3-gap me-1"></i> Hiển thị mật độ trạm theo phường/xã
-                        </button>
-                        <button id="gisHideWardDensity" class="btn btn-outline-secondary w-100 mb-2" type="button">
-                            Ẩn lớp ranh giới
-                        </button>
-                        <div id="gisWardDensityInfo" class="gis-analysis-result mb-3">
-                            Chưa tải dữ liệu ranh giới hành chính. Hãy chạy script tải ranh giới trong thư mục tools.
-                        </div>
-                        <hr>
-                        <h6><i class="bi bi-broadcast me-2"></i>Phân tích vùng thiếu trạm</h6>
-                        <p>Ước tính khoảng cách từ tâm đại diện mỗi phường/xã đến trạm OpenAQ gần nhất.</p>
-                        <label for="gisGapThreshold">Ngưỡng khoảng cách cảnh báo</label>
-                        <select id="gisGapThreshold" class="form-select mb-2">
-                            <option value="1">1 km</option>
-                            <option value="2" selected>2 km</option>
-                            <option value="3">3 km</option>
-                            <option value="5">5 km</option>
-                        </select>
-                        <button id="gisAnalyzeCoverage" class="btn btn-outline-primary w-100 mb-2" type="button">
-                            <i class="bi bi-radar me-1"></i> Phân tích vùng thiếu trạm
-                        </button>
-                        <button id="gisClearCoverage" class="btn btn-outline-secondary w-100 mb-2" type="button">
-                            Xóa lớp phân tích vùng thiếu trạm
-                        </button>
-                        <div id="gisCoverageInfo" class="gis-analysis-result mb-3">
-                            Chưa thực hiện phân tích vùng thiếu trạm.
-                        </div>
-                        <hr>
-                        <h6><i class="bi bi-diagram-3 me-2"></i>Vùng phục vụ Voronoi</h6>
-                        <p>Phân chia mặt phẳng nghiên cứu theo trạm gần nhất (khoảng cách Euclidean trên phép chiếu cục bộ).</p>
-                        <button id="gisShowVoronoi" class="btn btn-outline-primary w-100 mb-2" type="button">
-                            Hiển thị vùng Voronoi
-                        </button>
-                        <button id="gisClearVoronoi" class="btn btn-outline-secondary w-100 mb-3" type="button">
-                            Xóa vùng Voronoi
-                        </button>
-                        <div id="gisVoronoiInfo" class="gis-analysis-result mb-3">
-                            Chưa hiển thị vùng Voronoi.
-                        </div>
-                        <hr>
-                        <h6><i class="bi bi-rulers me-2"></i>Phân tích vùng đệm (Buffer)</h6>
-                        <p>Chọn một địa điểm quan trắc để hiển thị vùng đệm theo bán kính.</p>
-                        <label for="gisBufferStation">Địa điểm quan trắc</label>
-                        <select id="gisBufferStation" class="form-select mb-3">
-                            <option value="">Chọn địa điểm...</option>
-                        </select>
-                        <label for="gisBufferRadius">Bán kính vùng đệm</label>
-                        <select id="gisBufferRadius" class="form-select mb-3">
-                            <option value="500">500 mét</option>
-                            <option value="1000" selected>1.000 mét</option>
-                            <option value="2000">2.000 mét</option>
-                            <option value="5000">5.000 mét</option>
-                        </select>
-                        <button id="gisDrawBuffer" class="btn btn-primary w-100 mb-2" type="button">
-                            <i class="bi bi-bounding-box me-1"></i> Hiển thị vùng đệm
-                        </button>
-                        <button id="gisClearBuffer" class="btn btn-outline-secondary w-100" type="button">
-                            Xóa vùng đệm
-                        </button>
-                        <div id="gisBufferInfo" class="gis-analysis-result mt-3">
-                            Chưa chọn địa điểm phân tích.
-                        </div>
-                        <hr>
-                        <h6><i class="bi bi-crosshair me-2"></i>Trạm gần vị trí bản đồ</h6>
-                        <p class="mb-0">Nhấn vào một vị trí trên bản đồ để tìm địa điểm quan trắc gần nhất theo khoảng cách đường chim bay.</p>
-                        <div id="gisNearestInfo" class="gis-analysis-result mt-2">
-                            Chưa chọn vị trí trên bản đồ.
-                        </div>
+                        <!-- Keep nearest-station lookup visible and immediately accessible -->
+                        <section class="gis-nearest-panel" aria-labelledby="gisNearestHeading">
+                            <h6 id="gisNearestHeading"><i class="bi bi-crosshair me-2"></i>Trạm gần vị trí bản đồ</h6>
+                            <p class="mb-0">Nhấn trực tiếp vào một vị trí trên bản đồ để tìm địa điểm quan trắc gần nhất theo khoảng cách đường chim bay.</p>
+                            <div id="gisNearestInfo" class="gis-analysis-result mt-2" aria-live="polite">
+                                Chưa chọn vị trí trên bản đồ.
+                            </div>
+                        </section>
+
+                        <details class="gis-tool-accordion">
+                            <summary><span><i class="bi bi-building me-2"></i>Phân tích theo phường/xã</span></summary>
+                            <div class="gis-tool-content">
+                                <p>Chồng lớp ranh giới hành chính cấp xã hiện hành và đếm số địa điểm quan trắc nằm trong từng đơn vị.</p>
+                                <button id="gisToggleWardDensity" class="btn btn-outline-primary w-100 mb-2" type="button">
+                                    <i class="bi bi-grid-3x3-gap me-1"></i> Hiển thị mật độ trạm theo phường/xã
+                                </button>
+                                <button id="gisHideWardDensity" class="btn btn-outline-secondary w-100 mb-2" type="button">Ẩn lớp ranh giới</button>
+                                <div id="gisWardDensityInfo" class="gis-analysis-result mb-3">
+                                    Đang tải dữ liệu ranh giới hành chính...
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="gis-tool-accordion">
+                            <summary><span><i class="bi bi-broadcast me-2"></i>Phân tích vùng thiếu trạm</span></summary>
+                            <div class="gis-tool-content">
+                                <p>Ước tính khoảng cách từ tâm đại diện mỗi phường/xã đến trạm OpenAQ gần nhất.</p>
+                                <label for="gisGapThreshold">Ngưỡng khoảng cách cảnh báo</label>
+                                <select id="gisGapThreshold" class="form-select mb-2">
+                                    <option value="1">1 km</option>
+                                    <option value="2" selected>2 km</option>
+                                    <option value="3">3 km</option>
+                                    <option value="5">5 km</option>
+                                </select>
+                                <button id="gisAnalyzeCoverage" class="btn btn-outline-primary w-100 mb-2" type="button">
+                                    <i class="bi bi-radar me-1"></i> Phân tích vùng thiếu trạm
+                                </button>
+                                <button id="gisClearCoverage" class="btn btn-outline-secondary w-100 mb-2" type="button">Xóa lớp phân tích vùng thiếu trạm</button>
+                                <div id="gisCoverageInfo" class="gis-analysis-result mb-3">Chưa thực hiện phân tích vùng thiếu trạm.</div>
+                            </div>
+                        </details>
+
+                        <details class="gis-tool-accordion">
+                            <summary><span><i class="bi bi-diagram-3 me-2"></i>Vùng phục vụ Voronoi</span></summary>
+                            <div class="gis-tool-content">
+                                <p>Phân chia mặt phẳng nghiên cứu theo trạm gần nhất (khoảng cách Euclidean trên phép chiếu cục bộ).</p>
+                                <button id="gisShowVoronoi" class="btn btn-outline-primary w-100 mb-2" type="button">Hiển thị vùng Voronoi</button>
+                                <button id="gisClearVoronoi" class="btn btn-outline-secondary w-100 mb-3" type="button">Xóa vùng Voronoi</button>
+                                <div id="gisVoronoiInfo" class="gis-analysis-result mb-3">Chưa hiển thị vùng Voronoi.</div>
+                            </div>
+                        </details>
+
+                        <details class="gis-tool-accordion">
+                            <summary><span><i class="bi bi-rulers me-2"></i>Phân tích vùng đệm (Buffer)</span></summary>
+                            <div class="gis-tool-content">
+                                <p>Chọn một địa điểm quan trắc để hiển thị vùng đệm theo bán kính.</p>
+                                <label for="gisBufferStation">Địa điểm quan trắc</label>
+                                <select id="gisBufferStation" class="form-select mb-3">
+                                    <option value="">Chọn địa điểm...</option>
+                                </select>
+                                <label for="gisBufferRadius">Bán kính vùng đệm</label>
+                                <select id="gisBufferRadius" class="form-select mb-3">
+                                    <option value="500">500 mét</option>
+                                    <option value="1000" selected>1.000 mét</option>
+                                    <option value="2000">2.000 mét</option>
+                                    <option value="5000">5.000 mét</option>
+                                </select>
+                                <button id="gisDrawBuffer" class="btn btn-primary w-100 mb-2" type="button">
+                                    <i class="bi bi-bounding-box me-1"></i> Hiển thị vùng đệm
+                                </button>
+                                <button id="gisClearBuffer" class="btn btn-outline-secondary w-100" type="button">Xóa vùng đệm</button>
+                                <div id="gisBufferInfo" class="gis-analysis-result mt-3">Chưa chọn địa điểm phân tích.</div>
+                            </div>
+                        </details>
                     </aside>
                 </div>
 
@@ -772,7 +821,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
         crossorigin=""></script>
-<script src="js/gis.js?v=3"></script>
+<script src="js/gis.js?v=4"></script>
 <script src="js/app.js?v=gis-integration-3"></script>
 
 </body>
