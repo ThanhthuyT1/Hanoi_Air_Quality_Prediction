@@ -365,6 +365,29 @@ body {
     font-weight: 600;
 }
 
+.station-status.status-new {
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.station-status.status-waiting {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.station-status.status-stale {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.station-updated {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
 /* CHART */
 
 .chart-card {
@@ -618,5 +641,575 @@ body {
 
     .chart-container {
         height: 250px;
+    }
+}
+
+
+/* =========================================
+   TRẠNG THÁI TRẠM TRONG KHUNG DỰ ĐOÁN
+   Dùng class riêng để không ảnh hưởng badge .station-status
+   ở các thẻ trạm quan trắc phía trên.
+========================================= */
+
+.station-status-panel {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.station-status-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #334155;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.station-status-panel-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.station-status-panel-info {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.station-status-panel.status-fresh {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.station-status-panel.status-fresh .station-status-panel-heading {
+    color: #15803d;
+}
+
+.station-status-panel.status-fresh .station-status-panel-dot {
+    background: #16a34a;
+}
+
+.station-status-panel.status-waiting {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+.station-status-panel.status-waiting .station-status-panel-heading {
+    color: #a16207;
+}
+
+.station-status-panel.status-waiting .station-status-panel-dot {
+    background: #d97706;
+}
+
+.station-status-panel.status-stale {
+    background: #fff7f7;
+    border-color: #fecaca;
+}
+
+.station-status-panel.status-stale .station-status-panel-heading {
+    color: #dc2626;
+}
+
+.station-status-panel.status-stale .station-status-panel-dot {
+    background: #dc2626;
+}
+
+.station-status-panel.status-no-data,
+.station-status-panel.status-unknown {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.station-status-panel.status-no-data .station-status-panel-dot,
+.station-status-panel.status-unknown .station-status-panel-dot {
+    background: #94a3b8;
+}
+
+/* Đảm bảo khung kết quả dự đoán được ẩn khi có class d-none.
+   Quy tắc này cần đứng sau .prediction-result để không bị ghi đè. */
+.prediction-result.d-none {
+    display: none !important;
+}
+
+
+/* ==================================================
+   HISTORICAL EDA
+================================================== */
+.eda-source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: #1d4ed8;
+    background: #eaf1ff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.eda-filter-card {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .035);
+}
+.eda-filter-card label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.eda-filter-note {
+    margin-top: 13px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.eda-kpi-card {
+    height: 100%;
+    min-height: 112px;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+.eda-kpi-card small {
+    color: var(--muted);
+    font-size: 10px;
+}
+.eda-kpi-card strong {
+    color: var(--text);
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+.eda-chart-container {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    padding: 8px 14px 16px;
+}
+.eda-table {
+    min-width: 850px;
+    margin-bottom: 0;
+    font-size: 11px;
+}
+.eda-table thead th {
+    color: var(--muted);
+    background: #f8fafc;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.eda-table tbody td {
+    color: var(--text);
+    white-space: nowrap;
+}
+.eda-quality-item {
+    height: 100%;
+    padding: 13px 15px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.eda-quality-item small {
+    color: var(--muted);
+    font-size: 10px;
+}
+.eda-quality-item strong {
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 800;
+}
+.eda-footnote {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+    margin: 0 0 28px;
+}
+@media (max-width: 767px) {
+    .eda-chart-container { height: 270px; }
+    .eda-filter-card { padding: 15px; }
+    .eda-source-badge { margin-top: 10px; }
+}
+
+
+/* EDA: data-driven visualization commentary */
+.eda-insight-card {
+    background: #f8fafc;
+    border: 1px solid #dbe4f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+.eda-insight-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: #1e3a8a;
+}
+.eda-insight-heading > i {
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+.eda-insight-heading h6 {
+    margin: 0 0 3px;
+    color: #1e293b;
+    font-weight: 700;
+}
+.eda-insight-heading small {
+    color: #64748b;
+}
+.eda-insight-card ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: #334155;
+}
+.eda-insight-card li {
+    margin: 7px 0;
+    line-height: 1.55;
+}
+.eda-insight-note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: .88rem;
+    line-height: 1.5;
+}
+
+
+/* EDA final polish: boxplot and research conclusion */
+.eda-boxplot-container { width: 100%; overflow-x: auto; padding: 10px 4px 2px; }
+.eda-boxplot-container svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.eda-chart-note { margin: 8px 16px 14px; color: #64748b; font-size: .86rem; line-height: 1.5; }
+.eda-conclusion-card { padding: 20px 22px; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; }
+.eda-conclusion-title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #1e3a8a; }
+.eda-conclusion-title i { font-size: 1.25rem; }
+.eda-conclusion-title h6 { margin: 0; color: #1e293b; font-weight: 700; }
+.eda-conclusion-card ol { margin: 0; padding-left: 1.35rem; }
+.eda-conclusion-card li { margin: 8px 0; color: #334155; line-height: 1.6; }
+
+
+/* K-Means dashboard */
+.kmeans-section { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--border); }
+.kmeans-section .chart-card { min-width: 0; overflow: hidden; }
+.kmeans-section .chart-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px 0; }
+.kmeans-section .chart-header h6 { margin-bottom: 4px; font-weight: 700; }
+.kmeans-section .chart-header small { color: var(--muted); font-size: 10px; }
+.kmeans-section .eda-chart-container { height: 320px; }
+@media (max-width: 767px) { .kmeans-section .eda-chart-container { height: 270px; } }
+
+
+/* ==================================================
+   GIS MODULE
+   ================================================== */
+.gis-section {
+    margin-top: 38px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+}
+.gis-section .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+.gis-source-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 700;
+}
+.gis-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.gis-stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.gis-stat-card span { color: var(--muted); font-size: 10px; }
+.gis-stat-card strong { color: var(--text); font-size: 25px; font-weight: 800; }
+.gis-toolbar {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(160px, 1fr)) auto;
+    align-items: end;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+.gis-filter label, .gis-analysis-panel label {
+    display: block;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.gis-toolbar .form-control, .gis-toolbar .form-select,
+.gis-analysis-panel .form-select {
+    min-height: 39px;
+    font-size: 11px;
+    border-color: #dbe3ef;
+}
+.gis-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 39px;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.gis-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 15px;
+    align-items: stretch;
+}
+.gis-map-card, .gis-analysis-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+}
+#gisMap { width: 100%; height: 570px; background: #eaf0f5; z-index: 1; }
+.gis-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 17px;
+    padding: 12px 15px;
+    border-top: 1px solid var(--border);
+    color: #475569;
+    font-size: 10px;
+}
+.gis-map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gis-legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px; border-radius: 50%;
+}
+.gis-legend-dot.recent { background: #16a34a; }
+.gis-legend-dot.stale { background: #64748b; }
+.gis-legend-dot.unknown { background: #d97706; }
+.gis-legend-dot.core { background: #7c3aed; border: 2px solid #4c1d95; }
+.gis-analysis-panel { padding: 18px; }
+.gis-analysis-panel h6 { font-size: 12px; font-weight: 800; margin-bottom: 7px; }
+.gis-analysis-panel p { color: var(--muted); font-size: 10px; line-height: 1.55; margin-bottom: 13px; }
+.gis-analysis-panel .btn { font-size: 11px; padding: 9px 10px; }
+.gis-analysis-result {
+    padding: 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 10px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.gis-analysis-result small { display: block; color: #64748b; margin-top: 6px; }
+.gis-data-note {
+    margin: 12px 2px 0;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.6;
+}
+.gis-popup { min-width: 220px; font-size: 11px; line-height: 1.6; }
+.gis-popup strong { display: block; font-size: 12px; margin-bottom: 5px; }
+.gis-popup-core { color: #6d28d9; font-weight: 800; margin-bottom: 5px; }
+.gis-popup-tag {
+    display: inline-block; margin: 2px 2px 2px 0; padding: 2px 5px;
+    border-radius: 4px; background: #eff6ff; color: #1d4ed8; font-size: 9px;
+}
+.gis-map-error {
+    height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 9px; padding: 25px; text-align: center; color: #475569;
+}
+.gis-map-error i { font-size: 30px; color: #d97706; }
+.gis-map-error span { font-size: 11px; }
+.gis-map-error small { font-size: 10px; color: #64748b; }
+@media (max-width: 1100px) {
+    .gis-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gis-map-layout { grid-template-columns: 1fr; }
+    .gis-analysis-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .gis-analysis-panel h6, .gis-analysis-panel p, .gis-analysis-panel hr { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+    .gis-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gis-toolbar { grid-template-columns: 1fr; }
+    .gis-analysis-panel { display: block; }
+    #gisMap { height: 430px; }
+    .gis-map-legend { gap: 8px 12px; }
+}
+
+
+/* GIS administrative-unit choropleth */
+.gis-ward-density-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    color: #475569;
+    font-size: 10px;
+}
+.gis-ward-density-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.gis-ward-density-swatch {
+    width: 12px; height: 12px; display: inline-block;
+    border: 1px solid rgba(15,23,42,.18); border-radius: 3px;
+}
+.gis-ward-density-table {
+    width: 100%; border-collapse: collapse; margin-top: 8px;
+    font-size: 10px;
+}
+.gis-ward-density-table td {
+    padding: 4px 2px; border-bottom: 1px solid #e2e8f0;
+}
+.gis-ward-density-table td:last-child { text-align: right; font-weight: 800; }
+.gis-ward-density-note { color: #64748b; font-size: 9px; margin-top: 7px; }
+
+
+/* GIS v3 - spatial coverage and Voronoi analysis */
+.gis-analysis-result .gis-status-good { color: #15803d; font-weight: 700; }
+.gis-analysis-result .gis-status-gap { color: #b45309; font-weight: 700; }
+.gis-coverage-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10px; }
+.gis-coverage-table th, .gis-coverage-table td {
+    padding: 5px 3px; border-bottom: 1px solid #e2e8f0; text-align: left;
+}
+.gis-coverage-table td:last-child, .gis-coverage-table th:last-child { text-align: right; }
+.gis-analysis-note { color: #64748b; font-size: 9px; line-height: 1.45; margin-top: 7px; }
+
+
+/* =========================================================
+   GIS V4 - DESKTOP MAP + INDEPENDENT ANALYSIS SIDEBAR
+   Keep the map visible while the user scrolls analysis tools.
+   ========================================================= */
+.gis-section .gis-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 350px);
+    gap: 14px;
+    align-items: stretch;
+    height: min(66vh, 620px);
+    min-height: 470px;
+    overflow: visible;
+}
+.gis-section .gis-map-card {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 12px;
+}
+.gis-section #gisMap {
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+.gis-section .gis-map-legend {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    gap: 7px 12px;
+}
+.gis-section .gis-analysis-panel {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    padding: 14px;
+    scroll-behavior: smooth;
+}
+.gis-section .gis-analysis-panel::-webkit-scrollbar {
+    width: 7px;
+}
+.gis-section .gis-analysis-panel::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+.gis-section .gis-analysis-panel h6 {
+    position: sticky;
+    top: -1px;
+    z-index: 2;
+    background: #fff;
+    padding: 3px 0 5px;
+}
+.gis-section .gis-analysis-panel p {
+    margin-bottom: 9px;
+}
+.gis-section .gis-analysis-panel hr {
+    margin: 12px 0;
+}
+.gis-section .gis-analysis-panel .gis-analysis-result {
+    margin-bottom: 10px !important;
+}
+.gis-section .gis-toolbar {
+    position: relative;
+    z-index: 3;
+}
+@media (max-width: 1100px) {
+    .gis-section .gis-map-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(275px, 310px);
+        height: min(64vh, 590px);
+        min-height: 440px;
+    }
+}
+@media (max-width: 767px) {
+    .gis-section .gis-map-layout {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+    }
+    .gis-section .gis-map-card {
+        position: relative;
+        top: auto;
+        height: 52vh;
+        min-height: 360px;
+    }
+    .gis-section #gisMap {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+    .gis-section .gis-analysis-panel {
+        height: auto;
+        max-height: 58vh;
+        overflow-y: auto;
     }
 }

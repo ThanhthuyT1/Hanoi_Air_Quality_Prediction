@@ -27,3 +27,21 @@ data/live/
 
 # Python logs
 *.log
+# Archives
+*.zip
+
+# Backup folders and copied folders
+backend - backup/
+frontend - Copy/
+*before_vps_sync*
+
+# Generated analysis data
+data/raw/
+data/processed/
+
+# Keep GIS deployment data
+!data/gis/
+!data/gis/**
+
+# Temporary files
+*.tmp

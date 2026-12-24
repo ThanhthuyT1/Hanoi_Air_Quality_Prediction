@@ -1,0 +1,45 @@
+﻿location_id,name,locality,latitude,longitude,owner,provider,is_monitor,is_mobile,parameters,sensor_count,datetime_first,datetime_last,project_core_station
+18,SPARTAN - Vietnam Acad. Sci.,,21.048,105.8,Unknown Governmental Organization,Spartan,True,False,pm25,1,,,False
+2539,US Diplomatic Post: Hanoi,,21.02177,105.819002,Unknown Governmental Organization,StateAir Hanoi,True,False,pm25,1,2016-01-30T08:00:00+07:00,2016-11-09T23:00:00+07:00,False
+7441,Hanoi,N/A,21.021939,105.818806,Unknown Governmental Organization,AirNow,True,False,pm25,1,2016-11-10T01:00:00+07:00,2025-04-09T22:00:00+07:00,False
+307169,nồng độ pm,,21.027764483,105.834159739,Unknown Community Organization,HabitatMap,False,False,pm25,1,,,False
+1285357,SPARTAN - Vietnam Acad. Sci.,Hanoi,21.0478,105.8,Unknown Governmental Organization,SPARTAN Network,True,False,pm25,1,2019-11-28T10:00:00+07:00,2020-06-23T21:00:00+07:00,False
+2161290,An Khánh,Hanoi,21.0024,105.7181,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2025-06-10T10:00:00+07:00,False
+2161291,Cầu Diễn,Hanoi,21.0398,105.7652,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-22T08:00:00+07:00,2024-12-11T21:00:00+07:00,False
+2161292,"Số 46, phố Lưu Quang Vũ",Hanoi,21.0152,105.7999,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, o3, pm10, pm25, so2",6,2024-01-29T23:00:00+07:00,2026-12-17T08:00:00+07:00,False
+2161293,Chúc Sơn,Hanoi,20.92,105.7123,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-10T04:00:00+07:00,2025-02-05T15:00:00+07:00,False
+2161294,Cung thiếu nhi,Hanoi,21.0284,105.8556,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2025-02-05T10:00:00+07:00,False
+2161295,Đầm Trấu,Hanoi,21.0119,105.8644,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-01-30T15:00:00+07:00,False
+2161296,Đào Duy Từ,Hanoi,21.0354,105.8529,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-15T14:00:00+07:00,2025-06-10T10:00:00+07:00,False
+2161297,Đội Bình,Hanoi,20.6486,105.8204,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-10-03T01:00:00+07:00,False
+2161298,Đông Kinh Nghĩa Thục,Hanoi,21.032,105.8515,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-04-15T16:00:00+07:00,False
+2161299,Hàng Đậu,Hanoi,21.0399,105.8473,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T14:00:00+07:00,2024-11-27T01:00:00+07:00,False
+2161300,Hoàn Kiếm,Hanoi,21.0263,105.8515,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-02-01T06:00:00+07:00,False
+2161301,Khương Trung,Hanoi,20.9949,105.8167,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-12-11T22:00:00+07:00,False
+2161302,Kim Bài,Hanoi,20.858,105.7656,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-12-08T22:00:00+07:00,False
+2161303,Kim Liên,Hanoi,21.0074,105.8358,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-03-22T13:00:00+07:00,False
+2161304,Lê Trực,Hanoi,21.0327,105.8329,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-01-31T07:00:00+07:00,False
+2161305,Liên Quan,Hanoi,21.056,105.578,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-24T05:00:00+07:00,2025-02-05T13:00:00+07:00,False
+2161306,Minh Khai - Bắc Từ Liêm,Hanoi,21.05,105.74,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, o3, pm10, pm25, so2",6,2024-01-29T23:00:00+07:00,2026-12-17T08:00:00+07:00,False
+2161307,Mỹ Đình,Hanoi,21.0269,105.7731,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T05:00:00+07:00,2024-01-30T11:00:00+07:00,False
+2161308,Phạm Văn Đồng,Hanoi,21.05,105.782,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-22T14:00:00+07:00,2024-01-22T15:00:00+07:00,False
+2161309,Pháp Vân,Hanoi,20.9481,105.8493,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2025-02-05T11:00:00+07:00,False
+2161310,Quảng Phú Cầu,Hanoi,20.7793,105.7851,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-12-07T20:00:00+07:00,False
+2161311,Sài Sơn,Hanoi,21.0167,105.6478,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-24T05:00:00+07:00,2025-02-05T15:00:00+07:00,False
+2161312,Sóc Sơn,Hanoi,21.2575,105.8514,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T22:00:00+07:00,2025-03-19T16:00:00+07:00,False
+2161313,Tân Mai,Hanoi,20.9883,105.8549,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-03-01T11:00:00+07:00,False
+2161314,Tây Hồ Tây,Hanoi,21.0563,105.7974,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-03-22T16:00:00+07:00,False
+2161315,Tây Mỗ,Hanoi,21.0058,105.7485,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-02-07T07:00:00+07:00,False
+2161316,Thành Công,Hanoi,21.0197,105.8147,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-02-27T07:00:00+07:00,False
+2161317,Thanh Xuân - Sóc Sơn,Hanoi,21.2287,105.7583,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-09-10T00:00:00+07:00,False
+2161318,Tứ Liên,Hanoi,21.0639,105.8338,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-03-22T11:00:00+07:00,False
+2161319,Vân Đình,Hanoi,20.7339,105.7703,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2025-02-05T11:00:00+07:00,False
+2161320,Vân Hà,Hanoi,21.1476,105.9159,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T22:00:00+07:00,2025-06-10T10:00:00+07:00,False
+2161321,Văn Quán,Hanoi,20.972,105.7856,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2024-04-05T07:00:00+07:00,False
+2161322,Võng La,Hanoi,21.1105,105.7605,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-15T14:00:00+07:00,2024-01-15T16:00:00+07:00,False
+2161323,Xuân Mai,Hanoi,20.8994,105.5773,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, pm10, pm25",4,2024-01-29T13:00:00+07:00,2025-03-17T08:00:00+07:00,False
+4946811,556 Nguyễn Văn Cừ,Hanoi,21.0491,105.8831,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, o3, pm10, pm25, so2",6,2025-07-03T22:40:00+07:00,2026-07-15T17:05:00+07:00,False
+4946812,Công viên Nhân Chính - Khuất Duy Tiến,Hanoi,21.0031,105.7947,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, o3, pm10, pm25, so2",6,2025-07-03T22:40:00+07:00,2026-12-17T10:05:00+07:00,True
+4946813,Số 1 đường Giải Phóng - phường Bạch Mai - ĐHBK ,Hanoi,21.0052,105.8418,Unknown Governmental Organization,Hanoi Air Quality Monitoring Network,True,False,"co, no2, o3, pm10, pm25, so2",6,2025-07-03T22:40:00+07:00,2026-11-19T07:15:00+07:00,True
+6123215,Dragon,,20.9933,105.9441,srgillo,AirGradient,False,False,"pm1, pm25, relativehumidity, temperature, um003",5,2025-11-08T13:00:00+07:00,2026-12-17T08:00:00+07:00,True
+6552327,Dragon,,21.01809,105.84981,srgillo,AirGradient,False,False,"pm1, pm25, relativehumidity, temperature, um003",5,,,False

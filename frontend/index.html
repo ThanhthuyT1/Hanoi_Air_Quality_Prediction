@@ -18,6 +18,10 @@
         rel="stylesheet"
     >
 
+    <!-- Leaflet GIS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 
@@ -70,6 +74,11 @@
             <a href="#models" class="menu-item">
                 <i class="bi bi-graph-up-arrow"></i>
                 <span>Đánh giá mô hình</span>
+            </a>
+
+            <a href="#gis" class="menu-item">
+                <i class="bi bi-map"></i>
+                <span>Bản đồ GIS</span>
             </a>
 
         </nav>
@@ -252,10 +261,10 @@
 
 
             <!-- CHART -->
-            <div id="charts" class="section-heading">
+            <div id="recentChartSection" class="section-heading">
                 <div>
-                    <h5>Phân tích dữ liệu PM2.5</h5>
-                    <p>Biểu đồ minh họa nồng độ bụi mịn</p>
+                    <h5>Diễn biến dữ liệu gần nhất</h5>
+                    <p>Biểu đồ phục vụ theo dõi dữ liệu theo trạm</p>
                 </div>
             </div>
 
@@ -263,8 +272,8 @@
             <div class="chart-card mb-4">
                 <div class="chart-header">
                     <div>
-                        <h6>Xu hướng PM2.5</h6>
-                        <small>Biểu đồ minh họa</small>
+                        <h6>PM2.5 theo thời gian gần nhất</h6>
+                        <small>Dữ liệu lịch sử kết hợp dữ liệu mới cho chức năng theo dõi</small>
                     </div>
                 </div>
 
@@ -273,6 +282,155 @@
                 </div>
             </div>
 
+
+
+            <!-- HISTORICAL EXPLORATORY DATA ANALYSIS -->
+            <section id="charts" class="eda-section mt-5">
+                <div class="section-heading">
+                    <div>
+                        <h5>Phân tích khám phá dữ liệu PM2.5 (EDA)</h5>
+                        <p>Phân tích bộ dữ liệu lịch sử cố định, không sử dụng dữ liệu đồng bộ trực tiếp</p>
+                    </div>
+                    <span class="eda-source-badge"><i class="bi bi-database"></i> Historical CSV</span>
+                </div>
+
+                <div class="eda-filter-card mb-4">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Phạm vi phân tích</small>
+                            <strong><i class="bi bi-geo-alt"></i> Cả 3 trạm quan trắc</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Thời gian nghiên cứu</small>
+                            <strong>06/10/2026 – 05/11/2026</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Nguồn dữ liệu</small>
+                            <strong><i class="bi bi-database"></i> Historical CSV</strong>
+                        </div>
+                    </div>
+                    <div class="eda-filter-note" id="edaDataPeriod">
+                        Đang tải bộ dữ liệu lịch sử cố định...
+                    </div>
+                </div>
+
+                <div id="edaError" class="alert alert-warning d-none" role="alert"></div>
+
+                <div class="row g-3 mb-4" id="edaKpiCards">
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>Tổng khung giờ</small><strong id="edaTotalHours">--</strong></div></div>
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>Khung giờ có PM2.5</small><strong id="edaValidHours">--</strong></div></div>
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>Khung giờ thiếu PM2.5</small><strong id="edaMissingHours">--</strong></div></div>
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>PM2.5 trung bình</small><strong id="edaMean">--</strong><small>µg/m³</small></div></div>
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>PM2.5 trung vị</small><strong id="edaMedian">--</strong><small>µg/m³</small></div></div>
+                    <div class="col-md-4 col-xl-2"><div class="eda-kpi-card"><small>PM2.5 cao nhất</small><strong id="edaMax">--</strong><small>µg/m³</small></div></div>
+                </div>
+
+                <div class="chart-card mb-4">
+                    <div class="chart-header"><div><h6>So sánh thống kê PM2.5 giữa các trạm</h6><small>Ba chỉ tiêu thống kê theo cùng đơn vị µg/m³: trung bình, trung vị và độ lệch chuẩn</small></div></div>
+                    <div class="eda-chart-container"><canvas id="edaStationChart"></canvas></div>
+                    <p class="eda-chart-note">Cả ba chỉ tiêu đều có đơn vị µg/m³. Độ lệch chuẩn thể hiện mức phân tán của các giá trị PM2.5 quanh trung bình, không phải một mức nồng độ đo riêng.</p>
+                </div>
+
+                <div class="chart-card mb-4">
+                    <div class="chart-header"><div><h6>Boxplot phân phối PM2.5 theo trạm</h6><small>Trung vị, khoảng tứ phân vị (Q1–Q3), râu và điểm ngoại lệ theo quy tắc IQR</small></div></div>
+                    <div id="edaBoxplot" class="eda-boxplot-container" role="img" aria-label="Boxplot so sánh phân phối PM2.5 của ba trạm"></div>
+                    <p class="eda-chart-note">Hộp biểu diễn Q1–Q3, đường giữa là trung vị; râu thể hiện phạm vi không ngoại lệ. Các điểm ngoài râu là ngoại lệ theo quy tắc 1,5 × IQR.</p>
+                </div>
+
+                <div class="eda-insight-card mb-4" id="edaInsights" aria-live="polite">
+                    <div class="eda-insight-heading">
+                        <i class="bi bi-lightbulb"></i>
+                        <div>
+                            <h6>Nhận xét từ kết quả trực quan hóa</h6>
+                            <small>Nhận xét dựa trên toàn bộ dữ liệu lịch sử của cả 3 trạm</small>
+                        </div>
+                    </div>
+                    <ul id="edaInsightList">
+                        <li>Đang phân tích các kết quả thống kê và biểu đồ...</li>
+                    </ul>
+                    <p class="eda-insight-note">
+                        Lưu ý: Trạm có PM2.5 trung bình cao nhất là trạm có mức PM2.5 điển hình cao hơn trong toàn bộ giai đoạn nghiên cứu;
+                        không đồng nghĩa trạm đó luôn cao nhất ở mọi thời điểm. Cần xem thêm xu hướng, phân phối và độ phủ dữ liệu.
+                    </p>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header"><div><h6>Xu hướng PM2.5 theo ngày</h6><small>Trung bình ngày của từng trạm</small></div></div>
+                            <div class="eda-chart-container"><canvas id="edaDailyChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header"><div><h6>Biến động theo giờ trong ngày</h6><small>Trung bình PM2.5 theo giờ Hà Nội</small></div></div>
+                            <div class="eda-chart-container"><canvas id="edaHourlyChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header"><div><h6>Phân phối PM2.5</h6><small>Số khung giờ theo từng khoảng nồng độ (µg/m³)</small></div></div>
+                            <div class="eda-chart-container"><canvas id="edaDistributionChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header"><div><h6>Độ phủ dữ liệu theo trạm</h6><small>Tỷ lệ khung giờ có giá trị PM2.5 và độ phủ phép đo trung bình trong mỗi giờ</small></div></div>
+                            <div class="eda-chart-container"><canvas id="edaCoverageChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card mb-4">
+                    <div class="chart-header"><div><h6>Bảng thống kê mô tả</h6><small>Thống kê trên các giá trị PM2.5 theo giờ hợp lệ</small></div></div>
+                    <div class="table-responsive">
+                        <table class="table align-middle eda-table">
+                            <thead><tr><th>Trạm</th><th>Số giờ</th><th>Trung bình</th><th>Trung vị</th><th>Độ lệch chuẩn</th><th>Nhỏ nhất</th><th>Lớn nhất</th><th>Ngoại lệ IQR</th></tr></thead>
+                            <tbody id="edaStatisticsBody"><tr><td colspan="8">Đang tải...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="chart-card mb-4">
+                    <div class="chart-header"><div><h6>Kiểm tra chất lượng dữ liệu</h6><small>Các phép kiểm tra trên tập dữ liệu lịch sử sau tổng hợp theo giờ</small></div></div>
+                    <div class="row g-3 p-3" id="edaQualityChecks"></div>
+                </div>
+                <div class="eda-conclusion-card mb-4" id="edaConclusion" aria-live="polite">
+                    <div class="eda-conclusion-title"><i class="bi bi-journal-check"></i><h6>Kết luận phân tích dữ liệu</h6></div>
+                    <div id="edaConclusionContent"><p>Đang tổng hợp kết quả phân tích của cả ba trạm...</p></div>
+                </div>
+
+                <!-- K-MEANS CLUSTERING -->
+                <section id="kmeansAnalysis" class="kmeans-section mt-5">
+                    <div class="section-heading">
+                        <div>
+                            <h5>Phân tích phân cụm K-Means</h5>
+                            <p>Phân nhóm các khung giờ theo nồng độ PM2.5 từ bộ dữ liệu lịch sử</p>
+                        </div>
+                        <span class="eda-source-badge"><i class="bi bi-diagram-3"></i> K = 3 cụm</span>
+                    </div>
+                    <div id="kmeansError" class="alert alert-warning d-none" role="alert"></div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4"><div class="eda-kpi-card"><small>Tổng số khung giờ EDA</small><strong id="kmTotalHours">--</strong></div></div>
+                        <div class="col-md-4"><div class="eda-kpi-card"><small>Khung giờ được phân cụm</small><strong id="kmValidHours">--</strong></div></div>
+                        <div class="col-md-4"><div class="eda-kpi-card"><small>Khung giờ thiếu PM2.5</small><strong id="kmMissingHours">--</strong></div></div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-lg-6"><div class="chart-card h-100"><div class="chart-header"><div><h6>Phương pháp Elbow</h6><small>Inertia theo số cụm K</small></div></div><div class="eda-chart-container"><canvas id="kmElbowChart"></canvas></div></div></div>
+                        <div class="col-lg-6"><div class="chart-card h-100"><div class="chart-header"><div><h6>Silhouette Score</h6><small>Đánh giá độ tách biệt giữa các cụm</small></div></div><div class="eda-chart-container"><canvas id="kmSilhouetteChart"></canvas></div></div></div>
+                    </div>
+                    <div class="chart-card mb-4"><div class="chart-header"><div><h6>Đặc trưng ba cụm PM2.5</h6><small>Số khung giờ và nồng độ PM2.5 trung bình theo cụm</small></div></div><div class="table-responsive"><table class="table table-sm align-middle eda-table"><thead><tr><th>Nhóm</th><th>Số khung giờ</th><th>PM2.5 trung bình</th><th>Nhỏ nhất</th><th>Lớn nhất</th><th>Độ lệch chuẩn</th></tr></thead><tbody id="kmSummaryBody"><tr><td colspan="6">Đang tải...</td></tr></tbody></table></div><div class="eda-chart-container"><canvas id="kmClusterChart"></canvas></div></div>
+                    <div class="chart-card mb-4"><div class="chart-header"><div><h6>Phân bố cụm theo giờ trong ngày</h6><small>Tỷ lệ phần trăm tại từng giờ, gộp cả ba trạm</small></div></div><div class="eda-chart-container"><canvas id="kmHourlyChart"></canvas></div></div>
+                    <div class="chart-card mb-4"><div class="chart-header"><div><h6>Phân bố cụm theo giờ tại từng trạm</h6><small>Chọn trạm để xem tỷ lệ ba cụm trong 24 giờ</small></div><select id="kmStationSelect" class="form-select form-select-sm" style="max-width:260px"><option value="">Chọn trạm</option></select></div><div class="eda-chart-container"><canvas id="kmStationHourlyChart"></canvas></div></div>
+                    <div class="chart-card mb-4"><div class="chart-header"><div><h6>So sánh tỷ lệ cụm PM2.5 cao giữa các trạm</h6><small>Tỷ lệ trên tổng số khung giờ có PM2.5 hợp lệ tại từng trạm</small></div></div><div class="eda-chart-container"><canvas id="kmStationHighChart"></canvas></div></div>
+                    <p class="eda-footnote">Lưu ý: K-Means sử dụng một biến đầu vào là PM2.5 trung bình. Các tên cụm thấp, trung bình và cao được gán theo thứ tự tâm cụm, không phải phân loại AQI chính thức. Silhouette được dùng để đánh giá độ tách biệt; K=3 được lựa chọn phục vụ mục tiêu diễn giải ba nhóm. 44 khung giờ thiếu PM2.5 được giữ trong dữ liệu EDA nhưng không tham gia phân cụm.</p>
+                </section>
+
+                <p class="eda-footnote">Lưu ý: “Tỷ lệ khung giờ có dữ liệu” là số giờ có PM2.5 chia cho tổng số giờ của trạm; “độ phủ phép đo trung bình” là tỷ lệ phép đo thực tế so với số phép đo dự kiến trong mỗi giờ. Hai chỉ tiêu này không đồng nghĩa. Ngoại lệ IQR được đánh dấu để khảo sát, không tự động loại bỏ. Nguồn phân tích: data/processed/hanoi_pm25_historical_hourly.csv. Các khung giờ thiếu được giữ nguyên, không tự nội suy. Ngoại lệ IQR được đánh dấu để khảo sát, không tự động loại bỏ.</p>
+            </section>
 
             <!-- PREDICTION -->
             <section id="prediction" class="prediction-section">
@@ -288,6 +446,7 @@
 
                     <div class="row g-3">
 
+                        <!-- Cột chọn trạm -->
                         <div class="col-md-6">
 
                             <label for="stationSelect">
@@ -311,9 +470,32 @@
                                 </option>
                             </select>
 
+                            <div
+                                id="stationStatus"
+                                class="station-status-panel mt-3"
+                            >
+                                <div class="station-status-panel-heading">
+                                    <span
+                                        id="stationStatusDot"
+                                        class="station-status-panel-dot"
+                                    ></span>
+
+                                    <strong id="stationStatusLabel">
+                                        Đang tải trạng thái...
+                                    </strong>
+                                </div>
+
+                                <small
+                                    id="stationStatusInfo"
+                                    class="station-status-panel-info"
+                                >
+                                    Đang lấy thông tin dữ liệu quan trắc.
+                                </small>
+                            </div>
+
                         </div>
 
-
+                        <!-- Cột nhập dữ liệu -->
                         <div class="col-md-6">
 
                             <label for="pm25Input">
@@ -410,6 +592,163 @@
             </section>
 
 
+
+            <!-- GIS: KHONG GIAN QUAN TRAC -->
+            <section id="gis" class="gis-section mt-5">
+                <div class="section-heading">
+                    <div>
+                        <h5><i class="bi bi-map me-2"></i>Bản đồ GIS – Mạng lưới quan trắc Hà Nội</h5>
+                        <p>Phân bố không gian các địa điểm OpenAQ và 3 trạm nghiên cứu của dự án</p>
+                    </div>
+                    <span class="gis-source-badge">Nguồn: OpenAQ v3</span>
+                </div>
+
+                <div class="gis-stat-grid">
+                    <div class="gis-stat-card">
+                        <span>Tổng địa điểm</span>
+                        <strong id="gisTotalLocations">--</strong>
+                    </div>
+                    <div class="gis-stat-card">
+                        <span>Có dữ liệu trong 30 ngày</span>
+                        <strong id="gisRecentLocations">--</strong>
+                    </div>
+                    <div class="gis-stat-card">
+                        <span>Trạm nghiên cứu chính</span>
+                        <strong id="gisCoreLocations">3</strong>
+                    </div>
+                    <div class="gis-stat-card">
+                        <span>Đang hiển thị</span>
+                        <strong id="gisVisibleLocations">--</strong>
+                    </div>
+                </div>
+
+                <div class="gis-toolbar">
+                    <div class="gis-filter">
+                        <label for="gisSearchInput">Tìm trạm</label>
+                        <input id="gisSearchInput" class="form-control"
+                               type="search" placeholder="Nhập tên trạm hoặc nhà cung cấp...">
+                    </div>
+                    <div class="gis-filter">
+                        <label for="gisParameterFilter">Chất / thông số quan trắc</label>
+                        <select id="gisParameterFilter" class="form-select">
+                            <option value="all">Tất cả thông số</option>
+                            <option value="pm25">PM2.5</option>
+                            <option value="pm10">PM10</option>
+                            <option value="no2">NO2</option>
+                            <option value="so2">SO2</option>
+                            <option value="co">CO</option>
+                            <option value="o3">O3</option>
+                        </select>
+                    </div>
+                    <div class="gis-filter">
+                        <label for="gisFreshnessFilter">Tình trạng cập nhật</label>
+                        <select id="gisFreshnessFilter" class="form-select">
+                            <option value="all">Tất cả</option>
+                            <option value="recent">Có dữ liệu trong 30 ngày</option>
+                            <option value="stale">Dữ liệu cũ hơn 30 ngày</option>
+                            <option value="unknown">Chưa có thời gian cập nhật</option>
+                        </select>
+                    </div>
+                    <label class="gis-checkbox">
+                        <input id="gisCoreOnly" type="checkbox">
+                        <span>Chỉ 3 trạm nghiên cứu</span>
+                    </label>
+                </div>
+
+                <div class="gis-map-layout">
+                    <div class="gis-map-card">
+                        <div id="gisMap" role="application"
+                             aria-label="Bản đồ vị trí các trạm quan trắc chất lượng không khí tại Hà Nội"></div>
+                        <div class="gis-map-legend">
+                            <span><i class="gis-legend-dot recent"></i> Có dữ liệu gần đây</span>
+                            <span><i class="gis-legend-dot stale"></i> Dữ liệu cũ</span>
+                            <span><i class="gis-legend-dot unknown"></i> Chưa rõ thời gian</span>
+                            <span><i class="gis-legend-dot core"></i> Trạm nghiên cứu</span>
+                        </div>
+                    </div>
+
+                    <aside class="gis-analysis-panel">
+                        <h6><i class="bi bi-building me-2"></i>Phân tích theo phường/xã</h6>
+                        <p>Chồng lớp ranh giới hành chính cấp xã hiện hành và đếm số địa điểm quan trắc nằm trong từng đơn vị.</p>
+                        <button id="gisToggleWardDensity" class="btn btn-outline-primary w-100 mb-2" type="button">
+                            <i class="bi bi-grid-3x3-gap me-1"></i> Hiển thị mật độ trạm theo phường/xã
+                        </button>
+                        <button id="gisHideWardDensity" class="btn btn-outline-secondary w-100 mb-2" type="button">
+                            Ẩn lớp ranh giới
+                        </button>
+                        <div id="gisWardDensityInfo" class="gis-analysis-result mb-3">
+                            Chưa tải dữ liệu ranh giới hành chính. Hãy chạy script tải ranh giới trong thư mục tools.
+                        </div>
+                        <hr>
+                        <h6><i class="bi bi-broadcast me-2"></i>Phân tích vùng thiếu trạm</h6>
+                        <p>Ước tính khoảng cách từ tâm đại diện mỗi phường/xã đến trạm OpenAQ gần nhất.</p>
+                        <label for="gisGapThreshold">Ngưỡng khoảng cách cảnh báo</label>
+                        <select id="gisGapThreshold" class="form-select mb-2">
+                            <option value="1">1 km</option>
+                            <option value="2" selected>2 km</option>
+                            <option value="3">3 km</option>
+                            <option value="5">5 km</option>
+                        </select>
+                        <button id="gisAnalyzeCoverage" class="btn btn-outline-primary w-100 mb-2" type="button">
+                            <i class="bi bi-radar me-1"></i> Phân tích vùng thiếu trạm
+                        </button>
+                        <button id="gisClearCoverage" class="btn btn-outline-secondary w-100 mb-2" type="button">
+                            Xóa lớp phân tích vùng thiếu trạm
+                        </button>
+                        <div id="gisCoverageInfo" class="gis-analysis-result mb-3">
+                            Chưa thực hiện phân tích vùng thiếu trạm.
+                        </div>
+                        <hr>
+                        <h6><i class="bi bi-diagram-3 me-2"></i>Vùng phục vụ Voronoi</h6>
+                        <p>Phân chia mặt phẳng nghiên cứu theo trạm gần nhất (khoảng cách Euclidean trên phép chiếu cục bộ).</p>
+                        <button id="gisShowVoronoi" class="btn btn-outline-primary w-100 mb-2" type="button">
+                            Hiển thị vùng Voronoi
+                        </button>
+                        <button id="gisClearVoronoi" class="btn btn-outline-secondary w-100 mb-3" type="button">
+                            Xóa vùng Voronoi
+                        </button>
+                        <div id="gisVoronoiInfo" class="gis-analysis-result mb-3">
+                            Chưa hiển thị vùng Voronoi.
+                        </div>
+                        <hr>
+                        <h6><i class="bi bi-rulers me-2"></i>Phân tích vùng đệm (Buffer)</h6>
+                        <p>Chọn một địa điểm quan trắc để hiển thị vùng đệm theo bán kính.</p>
+                        <label for="gisBufferStation">Địa điểm quan trắc</label>
+                        <select id="gisBufferStation" class="form-select mb-3">
+                            <option value="">Chọn địa điểm...</option>
+                        </select>
+                        <label for="gisBufferRadius">Bán kính vùng đệm</label>
+                        <select id="gisBufferRadius" class="form-select mb-3">
+                            <option value="500">500 mét</option>
+                            <option value="1000" selected>1.000 mét</option>
+                            <option value="2000">2.000 mét</option>
+                            <option value="5000">5.000 mét</option>
+                        </select>
+                        <button id="gisDrawBuffer" class="btn btn-primary w-100 mb-2" type="button">
+                            <i class="bi bi-bounding-box me-1"></i> Hiển thị vùng đệm
+                        </button>
+                        <button id="gisClearBuffer" class="btn btn-outline-secondary w-100" type="button">
+                            Xóa vùng đệm
+                        </button>
+                        <div id="gisBufferInfo" class="gis-analysis-result mt-3">
+                            Chưa chọn địa điểm phân tích.
+                        </div>
+                        <hr>
+                        <h6><i class="bi bi-crosshair me-2"></i>Trạm gần vị trí bản đồ</h6>
+                        <p class="mb-0">Nhấn vào một vị trí trên bản đồ để tìm địa điểm quan trắc gần nhất theo khoảng cách đường chim bay.</p>
+                        <div id="gisNearestInfo" class="gis-analysis-result mt-2">
+                            Chưa chọn vị trí trên bản đồ.
+                        </div>
+                    </aside>
+                </div>
+
+                <p class="gis-data-note">
+                    Lưu ý: màu điểm thể hiện độ mới của metadata thời gian quan trắc gần nhất, không phải mức PM2.5 hiện tại.
+                    Bản đồ hiện sử dụng khung tọa độ truy vấn OpenAQ; cần đối chiếu ranh giới hành chính chính thức
+                    trước khi kết luận đây là toàn bộ trạm thuộc Hà Nội.
+                </p>
+            </section>
+
             <!-- FOOTER -->
             <footer class="footer">
                 <p>
@@ -429,7 +768,12 @@
 </div>
 
 
-<script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="js/gis.js?v=3"></script>
+<script src="js/app.js?v=gis-integration-3"></script>
 
 </body>
 </html>

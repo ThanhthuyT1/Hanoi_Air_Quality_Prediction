@@ -1,0 +1,2276 @@
+{
+  "type": "FeatureCollection",
+  "name": "openaq_hanoi_locations",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8,
+          21.048
+        ]
+      },
+      "properties": {
+        "location_id": 18,
+        "name": "SPARTAN - Vietnam Acad. Sci.",
+        "locality": "",
+        "latitude": 21.048,
+        "longitude": 105.8,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Spartan",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "pm25",
+        "sensor_count": 1,
+        "datetime_first": "",
+        "datetime_last": "",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 37,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.819002,
+          21.02177
+        ]
+      },
+      "properties": {
+        "location_id": 2539,
+        "name": "US Diplomatic Post: Hanoi",
+        "locality": "",
+        "latitude": 21.02177,
+        "longitude": 105.819002,
+        "owner": "Unknown Governmental Organization",
+        "provider": "StateAir Hanoi",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "pm25",
+        "sensor_count": 1,
+        "datetime_first": "2016-01-30T08:00:00+07:00",
+        "datetime_last": "2016-11-09T23:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 5049,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.818806,
+          21.021939
+        ]
+      },
+      "properties": {
+        "location_id": 7441,
+        "name": "Hanoi",
+        "locality": "N/A",
+        "latitude": 21.021939,
+        "longitude": 105.818806,
+        "owner": "Unknown Governmental Organization",
+        "provider": "AirNow",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "pm25",
+        "sensor_count": 1,
+        "datetime_first": "2016-11-10T01:00:00+07:00",
+        "datetime_last": "2025-04-09T22:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 21632,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.834159739,
+          21.027764483
+        ]
+      },
+      "properties": {
+        "location_id": 307169,
+        "name": "nồng độ pm",
+        "locality": "",
+        "latitude": 21.027764483,
+        "longitude": 105.834159739,
+        "owner": "Unknown Community Organization",
+        "provider": "HabitatMap",
+        "is_monitor": false,
+        "is_mobile": false,
+        "parameters": "pm25",
+        "sensor_count": 1,
+        "datetime_first": "",
+        "datetime_last": "",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 1742521,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8,
+          21.0478
+        ]
+      },
+      "properties": {
+        "location_id": 1285357,
+        "name": "SPARTAN - Vietnam Acad. Sci.",
+        "locality": "Hanoi",
+        "latitude": 21.0478,
+        "longitude": 105.8,
+        "owner": "Unknown Governmental Organization",
+        "provider": "SPARTAN Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "pm25",
+        "sensor_count": 1,
+        "datetime_first": "2019-11-28T10:00:00+07:00",
+        "datetime_last": "2020-06-23T21:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 6566240,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7181,
+          21.0024
+        ]
+      },
+      "properties": {
+        "location_id": 2161290,
+        "name": "An Khánh",
+        "locality": "Hanoi",
+        "latitude": 21.0024,
+        "longitude": 105.7181,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2025-06-10T10:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771981,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772033,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772095,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772012,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7652,
+          21.0398
+        ]
+      },
+      "properties": {
+        "location_id": 2161291,
+        "name": "Cầu Diễn",
+        "locality": "Hanoi",
+        "latitude": 21.0398,
+        "longitude": 105.7652,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-22T08:00:00+07:00",
+        "datetime_last": "2024-12-11T21:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772103,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771974,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772105,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772023,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7999,
+          21.0152
+        ]
+      },
+      "properties": {
+        "location_id": 2161292,
+        "name": "Số 46, phố Lưu Quang Vũ",
+        "locality": "Hanoi",
+        "latitude": 21.0152,
+        "longitude": 105.7999,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "sensor_count": 6,
+        "datetime_first": "2024-01-29T23:00:00+07:00",
+        "datetime_last": "2026-12-17T08:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772024,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7888636,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772022,
+            "sensor_name": "o3 µg/m³",
+            "parameter": "o3",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772048,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772032,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771973,
+            "sensor_name": "so2 µg/m³",
+            "parameter": "so2",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7123,
+          20.92
+        ]
+      },
+      "properties": {
+        "location_id": 2161293,
+        "name": "Chúc Sơn",
+        "locality": "Hanoi",
+        "latitude": 20.92,
+        "longitude": 105.7123,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-10T04:00:00+07:00",
+        "datetime_last": "2025-02-05T15:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772064,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772027,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772077,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772046,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8556,
+          21.0284
+        ]
+      },
+      "properties": {
+        "location_id": 2161294,
+        "name": "Cung thiếu nhi",
+        "locality": "Hanoi",
+        "latitude": 21.0284,
+        "longitude": 105.8556,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2025-02-05T10:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772083,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771978,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772082,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772104,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8644,
+          21.0119
+        ]
+      },
+      "properties": {
+        "location_id": 2161295,
+        "name": "Đầm Trấu",
+        "locality": "Hanoi",
+        "latitude": 21.0119,
+        "longitude": 105.8644,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-01-30T15:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772081,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772045,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771991,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771992,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8529,
+          21.0354
+        ]
+      },
+      "properties": {
+        "location_id": 2161296,
+        "name": "Đào Duy Từ",
+        "locality": "Hanoi",
+        "latitude": 21.0354,
+        "longitude": 105.8529,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-15T14:00:00+07:00",
+        "datetime_last": "2025-06-10T10:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771983,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772030,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772101,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772040,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8204,
+          20.6486
+        ]
+      },
+      "properties": {
+        "location_id": 2161297,
+        "name": "Đội Bình",
+        "locality": "Hanoi",
+        "latitude": 20.6486,
+        "longitude": 105.8204,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-10-03T01:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772086,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772017,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771979,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771980,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8515,
+          21.032
+        ]
+      },
+      "properties": {
+        "location_id": 2161298,
+        "name": "Đông Kinh Nghĩa Thục",
+        "locality": "Hanoi",
+        "latitude": 21.032,
+        "longitude": 105.8515,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-04-15T16:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772090,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772026,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772085,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772025,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8473,
+          21.0399
+        ]
+      },
+      "properties": {
+        "location_id": 2161299,
+        "name": "Hàng Đậu",
+        "locality": "Hanoi",
+        "latitude": 21.0399,
+        "longitude": 105.8473,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T14:00:00+07:00",
+        "datetime_last": "2024-11-27T01:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772019,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772102,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772005,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771996,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8515,
+          21.0263
+        ]
+      },
+      "properties": {
+        "location_id": 2161300,
+        "name": "Hoàn Kiếm",
+        "locality": "Hanoi",
+        "latitude": 21.0263,
+        "longitude": 105.8515,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-02-01T06:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772043,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771987,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772000,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771988,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8167,
+          20.9949
+        ]
+      },
+      "properties": {
+        "location_id": 2161301,
+        "name": "Khương Trung",
+        "locality": "Hanoi",
+        "latitude": 20.9949,
+        "longitude": 105.8167,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-12-11T22:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772052,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772050,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772039,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772073,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7656,
+          20.858
+        ]
+      },
+      "properties": {
+        "location_id": 2161302,
+        "name": "Kim Bài",
+        "locality": "Hanoi",
+        "latitude": 20.858,
+        "longitude": 105.7656,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-12-08T22:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772069,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772107,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771997,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771977,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8358,
+          21.0074
+        ]
+      },
+      "properties": {
+        "location_id": 2161303,
+        "name": "Kim Liên",
+        "locality": "Hanoi",
+        "latitude": 21.0074,
+        "longitude": 105.8358,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-03-22T13:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772080,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772093,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772018,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772038,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8329,
+          21.0327
+        ]
+      },
+      "properties": {
+        "location_id": 2161304,
+        "name": "Lê Trực",
+        "locality": "Hanoi",
+        "latitude": 21.0327,
+        "longitude": 105.8329,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-01-31T07:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772010,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772021,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771993,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772096,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.578,
+          21.056
+        ]
+      },
+      "properties": {
+        "location_id": 2161305,
+        "name": "Liên Quan",
+        "locality": "Hanoi",
+        "latitude": 21.056,
+        "longitude": 105.578,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-24T05:00:00+07:00",
+        "datetime_last": "2025-02-05T13:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772106,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772013,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772029,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772053,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.74,
+          21.05
+        ]
+      },
+      "properties": {
+        "location_id": 2161306,
+        "name": "Minh Khai - Bắc Từ Liêm",
+        "locality": "Hanoi",
+        "latitude": 21.05,
+        "longitude": 105.74,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "sensor_count": 6,
+        "datetime_first": "2024-01-29T23:00:00+07:00",
+        "datetime_last": "2026-12-17T08:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771995,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772100,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772097,
+            "sensor_name": "o3 µg/m³",
+            "parameter": "o3",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772055,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772087,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772047,
+            "sensor_name": "so2 µg/m³",
+            "parameter": "so2",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7731,
+          21.0269
+        ]
+      },
+      "properties": {
+        "location_id": 2161307,
+        "name": "Mỹ Đình",
+        "locality": "Hanoi",
+        "latitude": 21.0269,
+        "longitude": 105.7731,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T05:00:00+07:00",
+        "datetime_last": "2024-01-30T11:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772063,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772108,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772031,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771998,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.782,
+          21.05
+        ]
+      },
+      "properties": {
+        "location_id": 2161308,
+        "name": "Phạm Văn Đồng",
+        "locality": "Hanoi",
+        "latitude": 21.05,
+        "longitude": 105.782,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-22T14:00:00+07:00",
+        "datetime_last": "2024-01-22T15:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772051,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772056,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772110,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772088,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8493,
+          20.9481
+        ]
+      },
+      "properties": {
+        "location_id": 2161309,
+        "name": "Pháp Vân",
+        "locality": "Hanoi",
+        "latitude": 20.9481,
+        "longitude": 105.8493,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2025-02-05T11:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772084,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772091,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772014,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772016,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7851,
+          20.7793
+        ]
+      },
+      "properties": {
+        "location_id": 2161310,
+        "name": "Quảng Phú Cầu",
+        "locality": "Hanoi",
+        "latitude": 20.7793,
+        "longitude": 105.7851,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-12-07T20:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772065,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772008,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772001,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772109,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.6478,
+          21.0167
+        ]
+      },
+      "properties": {
+        "location_id": 2161311,
+        "name": "Sài Sơn",
+        "locality": "Hanoi",
+        "latitude": 21.0167,
+        "longitude": 105.6478,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-24T05:00:00+07:00",
+        "datetime_last": "2025-02-05T15:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772058,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771975,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772049,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772076,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8514,
+          21.2575
+        ]
+      },
+      "properties": {
+        "location_id": 2161312,
+        "name": "Sóc Sơn",
+        "locality": "Hanoi",
+        "latitude": 21.2575,
+        "longitude": 105.8514,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T22:00:00+07:00",
+        "datetime_last": "2025-03-19T16:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772011,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772044,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772089,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772037,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8549,
+          20.9883
+        ]
+      },
+      "properties": {
+        "location_id": 2161313,
+        "name": "Tân Mai",
+        "locality": "Hanoi",
+        "latitude": 20.9883,
+        "longitude": 105.8549,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-03-01T11:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772094,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772098,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772034,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772003,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7974,
+          21.0563
+        ]
+      },
+      "properties": {
+        "location_id": 2161314,
+        "name": "Tây Hồ Tây",
+        "locality": "Hanoi",
+        "latitude": 21.0563,
+        "longitude": 105.7974,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-03-22T16:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772054,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772066,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771982,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771972,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7485,
+          21.0058
+        ]
+      },
+      "properties": {
+        "location_id": 2161315,
+        "name": "Tây Mỗ",
+        "locality": "Hanoi",
+        "latitude": 21.0058,
+        "longitude": 105.7485,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-02-07T07:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772072,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772002,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772009,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772004,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8147,
+          21.0197
+        ]
+      },
+      "properties": {
+        "location_id": 2161316,
+        "name": "Thành Công",
+        "locality": "Hanoi",
+        "latitude": 21.0197,
+        "longitude": 105.8147,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-02-27T07:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772078,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772007,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772060,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772020,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7583,
+          21.2287
+        ]
+      },
+      "properties": {
+        "location_id": 2161317,
+        "name": "Thanh Xuân - Sóc Sơn",
+        "locality": "Hanoi",
+        "latitude": 21.2287,
+        "longitude": 105.7583,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-09-10T00:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771976,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772067,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772006,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772068,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8338,
+          21.0639
+        ]
+      },
+      "properties": {
+        "location_id": 2161318,
+        "name": "Tứ Liên",
+        "locality": "Hanoi",
+        "latitude": 21.0639,
+        "longitude": 105.8338,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-03-22T11:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772074,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772070,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771994,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772036,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7703,
+          20.7339
+        ]
+      },
+      "properties": {
+        "location_id": 2161319,
+        "name": "Vân Đình",
+        "locality": "Hanoi",
+        "latitude": 20.7339,
+        "longitude": 105.7703,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2025-02-05T11:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772061,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772057,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772075,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771984,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9159,
+          21.1476
+        ]
+      },
+      "properties": {
+        "location_id": 2161320,
+        "name": "Vân Hà",
+        "locality": "Hanoi",
+        "latitude": 21.1476,
+        "longitude": 105.9159,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T22:00:00+07:00",
+        "datetime_last": "2025-06-10T10:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7772041,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771986,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772035,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772059,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7856,
+          20.972
+        ]
+      },
+      "properties": {
+        "location_id": 2161321,
+        "name": "Văn Quán",
+        "locality": "Hanoi",
+        "latitude": 20.972,
+        "longitude": 105.7856,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2024-04-05T07:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771990,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772028,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772062,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772099,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7605,
+          21.1105
+        ]
+      },
+      "properties": {
+        "location_id": 2161322,
+        "name": "Võng La",
+        "locality": "Hanoi",
+        "latitude": 21.1105,
+        "longitude": 105.7605,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-15T14:00:00+07:00",
+        "datetime_last": "2024-01-15T16:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771985,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7771989,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772071,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772079,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5773,
+          20.8994
+        ]
+      },
+      "properties": {
+        "location_id": 2161323,
+        "name": "Xuân Mai",
+        "locality": "Hanoi",
+        "latitude": 20.8994,
+        "longitude": 105.5773,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, pm10, pm25",
+        "sensor_count": 4,
+        "datetime_first": "2024-01-29T13:00:00+07:00",
+        "datetime_last": "2025-03-17T08:00:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 7771999,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772042,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772092,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 7772015,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8831,
+          21.0491
+        ]
+      },
+      "properties": {
+        "location_id": 4946811,
+        "name": "556 Nguyễn Văn Cừ",
+        "locality": "Hanoi",
+        "latitude": 21.0491,
+        "longitude": 105.8831,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "sensor_count": 6,
+        "datetime_first": "2025-07-03T22:40:00+07:00",
+        "datetime_last": "2026-07-15T17:05:00+07:00",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 13502158,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502159,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502160,
+            "sensor_name": "o3 µg/m³",
+            "parameter": "o3",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502165,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502150,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502161,
+            "sensor_name": "so2 µg/m³",
+            "parameter": "so2",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.7947,
+          21.0031
+        ]
+      },
+      "properties": {
+        "location_id": 4946812,
+        "name": "Công viên Nhân Chính - Khuất Duy Tiến",
+        "locality": "Hanoi",
+        "latitude": 21.0031,
+        "longitude": 105.7947,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "sensor_count": 6,
+        "datetime_first": "2025-07-03T22:40:00+07:00",
+        "datetime_last": "2026-12-17T10:05:00+07:00",
+        "project_core_station": true,
+        "sensors": [
+          {
+            "sensor_id": 13502163,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502162,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502148,
+            "sensor_name": "o3 µg/m³",
+            "parameter": "o3",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502153,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502151,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502157,
+            "sensor_name": "so2 µg/m³",
+            "parameter": "so2",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8418,
+          21.0052
+        ]
+      },
+      "properties": {
+        "location_id": 4946813,
+        "name": "Số 1 đường Giải Phóng - phường Bạch Mai - ĐHBK ",
+        "locality": "Hanoi",
+        "latitude": 21.0052,
+        "longitude": 105.8418,
+        "owner": "Unknown Governmental Organization",
+        "provider": "Hanoi Air Quality Monitoring Network",
+        "is_monitor": true,
+        "is_mobile": false,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "sensor_count": 6,
+        "datetime_first": "2025-07-03T22:40:00+07:00",
+        "datetime_last": "2026-11-19T07:15:00+07:00",
+        "project_core_station": true,
+        "sensors": [
+          {
+            "sensor_id": 13502156,
+            "sensor_name": "co µg/m³",
+            "parameter": "co",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502155,
+            "sensor_name": "no2 µg/m³",
+            "parameter": "no2",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502149,
+            "sensor_name": "o3 µg/m³",
+            "parameter": "o3",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502152,
+            "sensor_name": "pm10 µg/m³",
+            "parameter": "pm10",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502154,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 13502164,
+            "sensor_name": "so2 µg/m³",
+            "parameter": "so2",
+            "units": "µg/m³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.9441,
+          20.9933
+        ]
+      },
+      "properties": {
+        "location_id": 6123215,
+        "name": "Dragon",
+        "locality": "",
+        "latitude": 20.9933,
+        "longitude": 105.9441,
+        "owner": "srgillo",
+        "provider": "AirGradient",
+        "is_monitor": false,
+        "is_mobile": false,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "sensor_count": 5,
+        "datetime_first": "2025-11-08T13:00:00+07:00",
+        "datetime_last": "2026-12-17T08:00:00+07:00",
+        "project_core_station": true,
+        "sensors": [
+          {
+            "sensor_id": 14581374,
+            "sensor_name": "pm1 µg/m³",
+            "parameter": "pm1",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 14581375,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 14581376,
+            "sensor_name": "relativehumidity %",
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "sensor_id": 14581377,
+            "sensor_name": "temperature c",
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "sensor_id": 14581378,
+            "sensor_name": "um003 particles/cm³",
+            "parameter": "um003",
+            "units": "particles/cm³"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.84981,
+          21.01809
+        ]
+      },
+      "properties": {
+        "location_id": 6552327,
+        "name": "Dragon",
+        "locality": "",
+        "latitude": 21.01809,
+        "longitude": 105.84981,
+        "owner": "srgillo",
+        "provider": "AirGradient",
+        "is_monitor": false,
+        "is_mobile": false,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "sensor_count": 5,
+        "datetime_first": "",
+        "datetime_last": "",
+        "project_core_station": false,
+        "sensors": [
+          {
+            "sensor_id": 17770888,
+            "sensor_name": "pm1 µg/m³",
+            "parameter": "pm1",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 17770889,
+            "sensor_name": "pm25 µg/m³",
+            "parameter": "pm25",
+            "units": "µg/m³"
+          },
+          {
+            "sensor_id": 17770890,
+            "sensor_name": "relativehumidity %",
+            "parameter": "relativehumidity",
+            "units": "%"
+          },
+          {
+            "sensor_id": 17770891,
+            "sensor_name": "temperature c",
+            "parameter": "temperature",
+            "units": "c"
+          },
+          {
+            "sensor_id": 17770892,
+            "sensor_name": "um003 particles/cm³",
+            "parameter": "um003",
+            "units": "particles/cm³"
+          }
+        ]
+      }
+    }
+  ]
+}

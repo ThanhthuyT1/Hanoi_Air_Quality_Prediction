@@ -6,6 +6,10 @@ import numpy as np
 import pandas as pd
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
+import json
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -38,6 +42,14 @@ LIVE_DB_PATH = os.path.join(
     "live",
     "openaq_live.db"
 )
+
+# API công khai trên VPS; local backend chỉ đọc dữ liệu lịch sử mới nhất.
+VPS_API_BASE = "https://hanoi-air-quality.duckdns.org/api"
+STATION_LOCATION_IDS = {
+    13502151: 4946812,
+    13502154: 4946813,
+    14581375: 6123215
+}
 
 # ==================================================
 # 2. DANH SÁCH TRẠM
@@ -448,22 +460,71 @@ def home():
 # 10. API DANH SÁCH TRẠM
 # ==================================================
 
+
 @app.route("/api/stations", methods=["GET"])
 def get_stations():
 
     stations = []
 
+    now = datetime.now(timezone.utc)
+
     for station_id, station_name in STATIONS.items():
+
+        df = load_live_data(station_id)
+
+        if df.empty:
+            stations.append({
+                "station_id": str(station_id),
+                "station_name": station_name,
+                "status": "no_data",
+                "status_label": "Chưa có dữ liệu",
+                "status_message": "Trạm chưa có dữ liệu quan trắc.",
+                "latest_time": None,
+                "age_hours": None
+            })
+            continue
+
+        # Lấy thời điểm quan trắc mới nhất
+        latest_time = df["datetime_utc"].max().to_pydatetime()
+
+        # Tính tuổi dữ liệu theo UTC
+        age_hours = (now - latest_time).total_seconds() / 3600
+
+        if age_hours < -0.25:
+            status = "unknown"
+            status_label = "Thời gian bất thường"
+            status_message = "Thời điểm quan trắc nằm trong tương lai."
+
+        elif age_hours <= 2:
+            status = "fresh"
+            status_label = "Mới cập nhật"
+            status_message = "Dữ liệu quan trắc còn mới."
+
+        elif age_hours <= 6:
+            status = "waiting"
+            status_label = "Đang chờ cập nhật"
+            status_message = "Trạm chưa có dữ liệu mới theo chu kỳ dự kiến."
+
+        else:
+            status = "stale"
+            status_label = "Dữ liệu cũ"
+            status_message = "Trạm đã lâu chưa nhận được dữ liệu mới."
 
         stations.append({
             "station_id": str(station_id),
-            "station_name": station_name
+            "station_name": station_name,
+            "status": status,
+            "status_label": status_label,
+            "status_message": status_message,
+            "latest_time": latest_time.isoformat(),
+            "age_hours": round(max(age_hours, 0), 2)
         })
 
     return jsonify({
         "success": True,
         "stations": stations
     })
+
 
 
 # ==================================================
@@ -588,8 +649,285 @@ def get_history():
         }), 500
 
 
+
+
 # ==================================================
-# 12. API TỰ ĐỘNG LẤY 25 GIỜ DỮ LIỆU LIÊN TIẾP
+# 11A. API PHÂN TÍCH KHÁM PHÁ DỮ LIỆU LỊCH SỬ (EDA)
+# Chỉ sử dụng CSV lịch sử; tuyệt đối không đọc SQLite/VPS.
+# ==================================================
+
+@app.route("/api/analysis", methods=["GET"])
+def get_historical_analysis():
+    try:
+        if not os.path.exists(HISTORY_PATH):
+            return jsonify({
+                "success": False,
+                "message": f"Không tìm thấy dữ liệu lịch sử: {HISTORY_PATH}"
+            }), 404
+
+        df = pd.read_csv(HISTORY_PATH)
+        required = {
+            "datetime_utc", "pm25_mean", "station_name", "sensor_id"
+        }
+        missing = required - set(df.columns)
+        if missing:
+            return jsonify({
+                "success": False,
+                "message": f"File dữ liệu thiếu cột: {', '.join(sorted(missing))}"
+            }), 500
+
+        df["datetime_utc"] = pd.to_datetime(
+            df["datetime_utc"], utc=True, errors="coerce"
+        )
+        df["pm25_mean"] = pd.to_numeric(
+            df["pm25_mean"], errors="coerce"
+        )
+        df["sensor_id"] = pd.to_numeric(
+            df["sensor_id"], errors="coerce"
+        )
+        df = df.dropna(subset=["datetime_utc", "sensor_id", "station_name"]).copy()
+        df["sensor_id"] = df["sensor_id"].astype(int)
+        df["datetime_local"] = df["datetime_utc"].dt.tz_convert("Asia/Ho_Chi_Minh")
+
+        # Bộ lọc chỉ tác động trên tập dữ liệu lịch sử cố định.
+        station_arg = request.args.get("station_id", "all")
+        if station_arg != "all":
+            try:
+                station_id = int(station_arg)
+            except (ValueError, TypeError):
+                return jsonify({"success": False, "message": "Mã trạm không hợp lệ."}), 400
+            if station_id not in STATIONS:
+                return jsonify({"success": False, "message": "Không tìm thấy trạm."}), 400
+            df = df[df["sensor_id"] == station_id].copy()
+
+        start_arg = request.args.get("start_date")
+        end_arg = request.args.get("end_date")
+        if start_arg:
+            start = pd.to_datetime(start_arg, errors="coerce")
+            if pd.isna(start):
+                return jsonify({"success": False, "message": "Ngày bắt đầu không hợp lệ."}), 400
+            start = start.tz_localize("Asia/Ho_Chi_Minh") if start.tzinfo is None else start.tz_convert("Asia/Ho_Chi_Minh")
+            df = df[df["datetime_local"] >= start]
+        if end_arg:
+            end = pd.to_datetime(end_arg, errors="coerce")
+            if pd.isna(end):
+                return jsonify({"success": False, "message": "Ngày kết thúc không hợp lệ."}), 400
+            end = end.tz_localize("Asia/Ho_Chi_Minh") if end.tzinfo is None else end.tz_convert("Asia/Ho_Chi_Minh")
+            end = end + pd.Timedelta(days=1) - pd.Timedelta(microseconds=1)
+            df = df[df["datetime_local"] <= end]
+
+        df = df.sort_values(["sensor_id", "datetime_local"])
+        valid = df.dropna(subset=["pm25_mean"]).copy()
+        if df.empty:
+            return jsonify({"success": False, "message": "Không có dữ liệu trong phạm vi đã chọn."}), 404
+
+        # Thống kê tổng quan trên các quan sát PM2.5 hợp lệ.
+        values = valid["pm25_mean"]
+        summary = {
+            "total_hours": int(len(df)),
+            "valid_hours": int(len(valid)),
+            "missing_hours": int(df["pm25_mean"].isna().sum()),
+            "station_count": int(df["sensor_id"].nunique()),
+            "mean": round(float(values.mean()), 2) if len(values) else None,
+            "median": round(float(values.median()), 2) if len(values) else None,
+            "min": round(float(values.min()), 2) if len(values) else None,
+            "max": round(float(values.max()), 2) if len(values) else None,
+            "start_time": df["datetime_local"].min().isoformat(),
+            "end_time": df["datetime_local"].max().isoformat()
+        }
+
+        # Thống kê mô tả theo trạm.
+        stats = []
+        for sensor_id, group in valid.groupby("sensor_id"):
+            x = group["pm25_mean"]
+            q1, q3 = x.quantile(.25), x.quantile(.75)
+            iqr = q3 - q1
+            outlier_count = int(((x < q1 - 1.5 * iqr) | (x > q3 + 1.5 * iqr)).sum())
+            stats.append({
+                "station_id": int(sensor_id),
+                "station_name": str(group["station_name"].iloc[0]),
+                "count": int(x.count()),
+                "mean": round(float(x.mean()), 2),
+                "median": round(float(x.median()), 2),
+                "q1": round(float(q1), 2),
+                "q3": round(float(q3), 2),
+                "whisker_min": round(float(x[x >= q1 - 1.5 * iqr].min()), 2),
+                "whisker_max": round(float(x[x <= q3 + 1.5 * iqr].max()), 2),
+                "std": round(float(x.std()), 2) if x.count() > 1 else 0,
+                "min": round(float(x.min()), 2),
+                "max": round(float(x.max()), 2),
+                "outlier_count": outlier_count,
+                "outlier_percent": round(outlier_count / len(x) * 100, 2) if len(x) else 0,
+                "outlier_values": [
+                    round(float(value), 2)
+                    for value in x[(x < q1 - 1.5 * iqr) | (x > q3 + 1.5 * iqr)].tolist()
+                ]
+            })
+
+        # Chuỗi thời gian, gộp theo ngày và theo giờ trong ngày.
+        daily = valid.assign(date=valid["datetime_local"].dt.strftime("%Y-%m-%d")).groupby(
+            ["date", "station_name"], as_index=False
+        )["pm25_mean"].mean()
+        daily_data = [
+            {"date": str(r.date), "station_name": str(r.station_name), "mean": round(float(r.pm25_mean), 2)}
+            for r in daily.itertuples(index=False)
+        ]
+
+        hourly = valid.assign(hour=valid["datetime_local"].dt.hour).groupby(
+            ["hour", "station_name"], as_index=False
+        )["pm25_mean"].mean()
+        hourly_data = [
+            {"hour": int(r.hour), "station_name": str(r.station_name), "mean": round(float(r.pm25_mean), 2)}
+            for r in hourly.itertuples(index=False)
+        ]
+
+        # Phân phối theo khoảng giá trị (histogram) cho từng trạm.
+        bins = np.arange(0, max(160, int(np.ceil(values.max() / 10) * 10) + 10), 10)
+        if len(bins) < 2:
+            bins = np.array([0, 10])
+        distribution = []
+        for sensor_id, group in valid.groupby("sensor_id"):
+            counts, edges = np.histogram(group["pm25_mean"], bins=bins)
+            distribution.append({
+                "station_name": str(group["station_name"].iloc[0]),
+                "labels": [f"{int(edges[i])}-{int(edges[i+1])}" for i in range(len(edges)-1)],
+                "counts": [int(v) for v in counts]
+            })
+
+        # Độ phủ: số khung giờ có giá trị trên tổng khung giờ hiện có trong file.
+        coverage = []
+        for sensor_id, group in df.groupby("sensor_id"):
+            total = len(group)
+            observed = int(group["pm25_mean"].notna().sum())
+            cov = pd.to_numeric(group.get("coverage_percent"), errors="coerce") if "coverage_percent" in group else pd.Series(dtype=float)
+            coverage.append({
+                "station_name": str(group["station_name"].iloc[0]),
+                "total_hours": int(total),
+                "observed_hours": observed,
+                "missing_hours": int(total - observed),
+                "observation_rate": round(observed / total * 100, 2) if total else 0,
+                "average_coverage": round(float(cov.mean()), 2) if len(cov.dropna()) else None
+            })
+
+        quality = {
+            "total_rows": int(len(df)),
+            "valid_pm25": int(df["pm25_mean"].notna().sum()),
+            "missing_pm25": int(df["pm25_mean"].isna().sum()),
+            "zero_pm25": int((valid["pm25_mean"] == 0).sum()),
+            "negative_pm25": int((valid["pm25_mean"] < 0).sum()),
+            "duplicate_station_hour": int(df.duplicated(["sensor_id", "datetime_utc"]).sum())
+        }
+
+        return jsonify({
+            "success": True,
+            "source": "Historical CSV: hanoi_pm25_historical_hourly.csv",
+            "summary": summary,
+            "station_statistics": stats,
+            "daily_trend": daily_data,
+            "hourly_pattern": hourly_data,
+            "distribution": distribution,
+            "coverage": coverage,
+            "quality": quality
+        })
+
+    except Exception as error:
+        app.logger.exception("Historical EDA API error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể phân tích dữ liệu lịch sử.",
+            "error": str(error)
+        }), 500
+
+
+# ==================================================
+# 12. API KẾT QUẢ PHÂN CỤM K-MEANS
+# ==================================================
+
+@app.route("/api/clustering", methods=["GET"])
+def get_clustering_results():
+    """Đọc các kết quả K-Means đã tạo bởi backend/cluster_pm25.py."""
+    analysis_dir = os.path.join(BASE_DIR, "data", "processed", "analysis")
+    required_files = {
+        "clusters": "pm25_kmeans_clusters.csv",
+        "summary": "pm25_kmeans_summary.csv",
+        "evaluation": "pm25_kmeans_evaluation.csv",
+        "hourly": "pm25_kmeans_hourly_percent.csv",
+        "station_hourly": "pm25_kmeans_hourly_by_station.csv",
+        "station_comparison": "pm25_kmeans_station_comparison.csv"
+    }
+    missing = [name for name in required_files.values()
+               if not os.path.exists(os.path.join(analysis_dir, name))]
+    if missing:
+        return jsonify({
+            "success": False,
+            "message": "Chưa có đủ kết quả K-Means. Hãy chạy: python -m backend.cluster_pm25",
+            "missing_files": missing
+        }), 404
+
+    try:
+        def read_csv(key):
+            return pd.read_csv(os.path.join(analysis_dir, required_files[key]))
+
+        clusters = read_csv("clusters")
+        summary_df = read_csv("summary")
+        evaluation_df = read_csv("evaluation")
+        hourly_df = read_csv("hourly")
+        station_hourly_df = read_csv("station_hourly")
+        comparison_df = read_csv("station_comparison")
+
+        # Chuyển qua JSON để chuẩn hóa numpy scalar thành kiểu Python gốc.
+        summary_rows = json.loads(summary_df.to_json(orient="records", force_ascii=False))
+        evaluation_rows = json.loads(evaluation_df.to_json(orient="records", force_ascii=False))
+        comparison_rows = json.loads(comparison_df.to_json(orient="records", force_ascii=False))
+
+        hourly_rows = []
+        for hour, row in hourly_df.iterrows():
+            hourly_rows.append({
+                "hour": int(hour),
+                "low": float(row.get("PM2.5 thấp", 0)),
+                "medium": float(row.get("PM2.5 trung bình", 0)),
+                "high": float(row.get("PM2.5 cao", 0))
+            })
+
+        station_hourly_rows = []
+        for row in station_hourly_df.to_dict(orient="records"):
+            station_hourly_rows.append({
+                "station_name": str(row["station_name"]),
+                "hour": int(row["hour"]),
+                "cluster_id": int(row["cluster_id"]),
+                "cluster_name": str(row["cluster_name"]),
+                "count": int(row["so_khung_gio"]),
+                "percent": float(row["ty_le_phan_tram"])
+            })
+
+        valid_count = int(clusters["cluster_id"].notna().sum())
+        missing_count = int(clusters["cluster_id"].isna().sum())
+        centers = summary_df[["cluster_id", "cluster_name", "pm25_trung_binh"]].to_dict(orient="records")
+
+        return jsonify({
+            "success": True,
+            "total_hours": int(len(clusters)),
+            "valid_hours": valid_count,
+            "missing_hours": missing_count,
+            "cluster_count": int(summary_df["cluster_id"].nunique()),
+            "summary": summary_rows,
+            "evaluation": evaluation_rows,
+            "hourly_distribution": hourly_rows,
+            "station_hourly": station_hourly_rows,
+            "station_comparison": comparison_rows,
+            "centers": centers
+        })
+    except Exception as error:
+        app.logger.exception("K-Means API error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể đọc kết quả phân cụm K-Means.",
+            "error": str(error)
+        }), 500
+
+
+# ==================================================
+# 13. API TỰ ĐỘNG LẤY 25 GIỜ DỮ LIỆU LIÊN TIẾP
 # ==================================================
 
 @app.route("/api/latest-input", methods=["GET"])
@@ -652,7 +990,205 @@ def get_latest_input():
 
 
 # ==================================================
-# 13. API DỰ ĐOÁN PM2.5
+# 13. ĐỒNG BỘ DỮ LIỆU LIVE TỪ VPS VỀ SQLITE LOCAL
+# ==================================================
+
+
+def fetch_vps_history(station_id):
+    """Đọc dữ liệu lịch sử của một trạm từ API VPS."""
+    url = f"{VPS_API_BASE}/history?station_id={station_id}"
+
+    req = Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "HanoiAQ-LocalSync/1.0"
+        }
+    )
+
+    with urlopen(req, timeout=20) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+
+    if not payload.get("success"):
+        raise ValueError(
+            payload.get("message", "VPS không trả dữ liệu lịch sử.")
+        )
+
+    latest_raw = payload.get("latest_time")
+    if not latest_raw:
+        return []
+
+    latest_utc = datetime.fromisoformat(
+        latest_raw.replace("Z", "+00:00")
+    )
+
+    if latest_utc.tzinfo is None:
+        latest_utc = latest_utc.replace(tzinfo=timezone.utc)
+
+    latest_local = latest_utc.astimezone(
+        ZoneInfo("Asia/Ho_Chi_Minh")
+    )
+
+    rows = []
+
+    for item in payload.get("data", []):
+        raw_time = item.get("time", "")
+
+        try:
+            # API trả thời gian dạng dd/mm HH:MM
+            date_part, hm = raw_time.split()
+            day, month = date_part.split("/")
+
+            year = latest_local.year
+
+            # Xử lý dữ liệu đi qua ranh giới năm
+            if int(month) > latest_local.month:
+                year -= 1
+
+            local_dt = datetime.strptime(
+                f"{day}/{month}/{year} {hm}",
+                "%d/%m/%Y %H:%M"
+            ).replace(
+                tzinfo=ZoneInfo("Asia/Ho_Chi_Minh")
+            )
+
+            utc_dt = local_dt.astimezone(timezone.utc)
+
+            pm25 = float(item.get("pm25"))
+
+            if pm25 < 0:
+                continue
+
+            rows.append((
+                int(station_id),
+                utc_dt.isoformat(),
+                pm25,
+                "µg/m³",
+                datetime.now(timezone.utc).isoformat()
+            ))
+
+        except (ValueError, TypeError, AttributeError):
+            continue
+
+    return rows
+
+
+
+def upsert_vps_rows(station_id, rows):
+    if not rows:
+        # Luôn trả về dict để API sync-live có thể truy cập thống nhất.
+        latest = None
+
+        if os.path.exists(LIVE_DB_PATH):
+            conn = sqlite3.connect(LIVE_DB_PATH, timeout=20)
+            try:
+                row = conn.execute(
+                    "SELECT MAX(datetime_utc) FROM pm25_hourly WHERE sensor_id = ?",
+                    (station_id,)
+                ).fetchone()
+                latest = row[0] if row else None
+            finally:
+                conn.close()
+
+        return {
+            "rows_synced": 0,
+            "previous_latest": latest,
+            "latest": latest,
+            "has_newer_data": False
+        }
+
+    os.makedirs(os.path.dirname(LIVE_DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(LIVE_DB_PATH, timeout=20)
+    try:
+        info = conn.execute("PRAGMA table_info(pm25_hourly)").fetchall()
+        if not info:
+            raise RuntimeError("Không tìm thấy bảng pm25_hourly trong SQLite local.")
+
+        available = {column[1] for column in info}
+        required = {"sensor_id", "datetime_utc", "pm25_mean"}
+        if not required.issubset(available):
+            raise RuntimeError(
+                "Cấu trúc pm25_hourly không đúng; thiếu cột: " +
+                ", ".join(sorted(required - available))
+            )
+
+        before = conn.execute(
+            "SELECT MAX(datetime_utc) FROM pm25_hourly WHERE sensor_id = ?",
+            (station_id,)
+        ).fetchone()[0]
+
+        location_id = STATION_LOCATION_IDS.get(station_id)
+        station_name = STATIONS.get(station_id)
+        fetched_at = datetime.now(timezone.utc).isoformat()
+        inserted = 0
+
+        for sensor, timestamp, value, unit, _ in rows:
+            candidate = {
+                "sensor_id": sensor,
+                "datetime_utc": timestamp,
+                "pm25_mean": value,
+                "unit": unit,
+                "units": unit,
+                "fetched_at": fetched_at,
+                "location_id": location_id,
+                "station_name": station_name,
+                "location_name": station_name,
+                "pm25": value
+            }
+            cols = [name for name in candidate if name in available]
+            placeholders = ", ".join(["?"] * len(cols))
+            col_sql = ", ".join(f'"{name}"' for name in cols)
+            values_sql = [candidate[name] for name in cols]
+            conn.execute(
+                f"INSERT OR REPLACE INTO pm25_hourly ({col_sql}) VALUES ({placeholders})",
+                values_sql
+            )
+            inserted += 1
+
+        conn.commit()
+        after = conn.execute(
+            "SELECT MAX(datetime_utc) FROM pm25_hourly WHERE sensor_id = ?",
+            (station_id,)
+        ).fetchone()[0]
+        return {"rows_synced": inserted, "previous_latest": before, "latest": after,
+                "has_newer_data": bool(after and (before is None or after > before))}
+    finally:
+        conn.close()
+
+
+@app.route("/api/sync-live", methods=["POST"])
+def sync_live_from_vps():
+    """Đồng bộ dữ liệu từ API VPS vào SQLite local; không sửa dữ liệu trên VPS."""
+    summaries = []
+    changed_ids = []
+    errors = []
+
+    for station_id, station_name in STATIONS.items():
+        try:
+            rows = fetch_vps_history(station_id)
+            result = upsert_vps_rows(station_id, rows)
+            if result["has_newer_data"]:
+                changed_ids.append(str(station_id))
+            summaries.append({
+                "station_id": str(station_id),
+                "station_name": station_name,
+                **result
+            })
+        except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError, sqlite3.Error) as error:
+            app.logger.warning("Live sync failed for %s: %s", station_id, error)
+            errors.append({"station_id": str(station_id), "message": str(error)})
+
+    return jsonify({
+        "success": len(summaries) > 0,
+        "changed_station_ids": changed_ids,
+        "stations": summaries,
+        "errors": errors,
+        "message": "Đã đồng bộ dữ liệu từ VPS." if summaries else "Chưa thể đồng bộ dữ liệu từ VPS."
+    }), (200 if summaries else 502)
+
+
+# ==================================================
+# 14. API DỰ ĐOÁN PM2.5
 # ==================================================
 
 @app.route("/api/predict", methods=["POST"])
@@ -740,6 +1276,109 @@ def predict():
             "message": "Không thể thực hiện dự đoán.",
             "error": str(error)
         }), 500
+
+
+# ==================================================
+# GIS: DANH SACH DIA DIEM QUAN TRAC TU GEOJSON
+# ==================================================
+
+GIS_GEOJSON_PATH = os.path.join(
+    BASE_DIR,
+    "data",
+    "gis",
+    "stations.geojson"
+)
+
+
+@app.route("/api/gis/stations", methods=["GET"])
+def get_gis_stations():
+    """Return OpenAQ station locations as GeoJSON for the GIS frontend."""
+    try:
+        if not os.path.exists(GIS_GEOJSON_PATH):
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Không tìm thấy data/gis/stations.geojson. "
+                    "Hãy đặt file GeoJSON vào thư mục data/gis của dự án."
+                )
+            }), 404
+
+        with open(GIS_GEOJSON_PATH, "r", encoding="utf-8") as geojson_file:
+            geojson_data = json.load(geojson_file)
+
+        if geojson_data.get("type") != "FeatureCollection":
+            return jsonify({
+                "success": False,
+                "message": "File GIS không đúng định dạng GeoJSON FeatureCollection."
+            }), 500
+
+        features = geojson_data.get("features", [])
+        return jsonify({
+            "success": True,
+            "source": "OpenAQ v3",
+            "total": len(features),
+            "geojson": geojson_data,
+            "note": (
+                "Dữ liệu vị trí và metadata trạm; không đại diện cho "
+                "nồng độ PM2.5 thời gian thực."
+            )
+        })
+
+    except (OSError, json.JSONDecodeError) as error:
+        app.logger.exception("GIS GeoJSON loading error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể đọc dữ liệu GeoJSON.",
+            "error": str(error)
+        }), 500
+
+
+# ==================================================
+# GIS: RANH GIOI HANH CHINH CAP XA HA NOI
+# ==================================================
+
+GIS_BOUNDARY_PATH = os.path.join(
+    BASE_DIR, "data", "gis", "hanoi_wards.geojson"
+)
+
+
+@app.route("/api/gis/boundaries", methods=["GET"])
+def get_gis_boundaries():
+    """Return Hanoi current commune/ward boundaries as GeoJSON."""
+    try:
+        if not os.path.exists(GIS_BOUNDARY_PATH):
+            return jsonify({
+                "success": False,
+                "message": (
+                    "Chưa có data/gis/hanoi_wards.geojson. "
+                    "Hãy chạy tools/download_hanoi_ward_boundaries.py."
+                )
+            }), 404
+
+        with open(GIS_BOUNDARY_PATH, "r", encoding="utf-8") as boundary_file:
+            data = json.load(boundary_file)
+
+        if data.get("type") != "FeatureCollection":
+            return jsonify({
+                "success": False,
+                "message": "Dữ liệu ranh giới không đúng GeoJSON FeatureCollection."
+            }), 500
+
+        return jsonify({
+            "success": True,
+            "source": data.get("source", "TinhThanhPho.com open data"),
+            "version": data.get("version", "2026.10.8"),
+            "total": len(data.get("features", [])),
+            "geojson": data
+        })
+    except (OSError, json.JSONDecodeError) as error:
+        app.logger.exception("GIS boundary loading error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể đọc dữ liệu ranh giới hành chính.",
+            "error": str(error)
+        }), 500
+
 
 
 if __name__ == "__main__":
