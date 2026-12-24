@@ -1213,3 +1213,48 @@ body {
         overflow-y: auto;
     }
 }
+
+/* GIS - PM2.5 concentration legend */
+.gis-pm25-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px 15px;
+    border-top: 1px solid var(--border);
+    color: #475569;
+    font-size: 10px;
+    background: #fff;
+}
+
+.gis-pm25-legend-title {
+    font-weight: 800;
+    color: #334155;
+}
+
+.gis-pm25-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.gis-pm25-dot {
+    width: 11px;
+    height: 11px;
+    display: inline-block;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, .15);
+}
+
+.gis-pm25-low { background: #16a34a; }
+.gis-pm25-moderate { background: #eab308; }
+.gis-pm25-high { background: #f97316; }
+.gis-pm25-very-high { background: #dc2626; }
+.gis-pm25-extreme { background: #7e22ce; }
+
+@media (max-width: 767px) {
+    .gis-pm25-legend {
+        gap: 7px 10px;
+        padding: 9px 12px;
+    }
+}

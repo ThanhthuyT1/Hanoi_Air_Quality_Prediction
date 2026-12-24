@@ -6,6 +6,7 @@
 
 let gisMapInstance = null;
 let gisGeoJsonFeatures = [];
+let gisPM25BySensor = {};
 let gisMarkersLayer = null;
 let gisBufferCircle = null;
 let gisSelectedBufferFeature = null;
@@ -42,6 +43,48 @@ function initializeGISMap() {
     loadGISStations();
 }
 
+async function loadGISPM25Data() {
+    gisPM25BySensor = {};
+
+    const coreFeatures = gisGeoJsonFeatures.filter(
+        feature => feature.properties?.project_core_station
+    );
+
+    const tasks = coreFeatures.map(async feature => {
+        const sensors = feature.properties.sensors || [];
+        const pm25Sensor = sensors.find(
+            sensor => String(sensor.parameter).toLowerCase() === "pm25"
+        );
+
+        if (!pm25Sensor?.sensor_id) return;
+
+        try {
+            const response = await fetch(
+                `${API_URL}/history?station_id=${encodeURIComponent(pm25Sensor.sensor_id)}`
+            );
+            const payload = await response.json();
+
+            if (!response.ok || !payload.success || !payload.data?.length) return;
+
+            const latest = payload.data[payload.data.length - 1];
+
+            gisPM25BySensor[String(pm25Sensor.sensor_id)] = {
+                pm25: Number(latest.pm25),
+                time: latest.time,
+                latestTime: payload.latest_time || null,
+                stationName: payload.station_name || feature.properties.name
+            };
+        } catch (error) {
+            console.warn(
+                `Không tải được PM2.5 sensor ${pm25Sensor.sensor_id}:`,
+                error
+            );
+        }
+    });
+
+    await Promise.all(tasks);
+}
+
 async function loadGISStations() {
     const status = document.getElementById("gisBufferInfo");
     try {
@@ -61,6 +104,9 @@ async function loadGISStations() {
 
         populateGISBufferSelect();
         updateGISStatistics();
+
+        await loadGISPM25Data();
+
         renderGISMarkers();
         loadGISWardBoundaries();
 
@@ -121,8 +167,34 @@ function getGISFreshness(feature) {
     return ageDays <= 30 ? "recent" : "stale";
 }
 
+function getGISPM25Reading(p) {
+    const pm25Sensor = (p.sensors || []).find(
+        sensor => String(sensor.parameter).toLowerCase() === "pm25"
+    );
+
+    if (!pm25Sensor?.sensor_id) return null;
+
+    return gisPM25BySensor[String(pm25Sensor.sensor_id)] || null;
+}
+
+function getGISPM25Color(value) {
+    if (!Number.isFinite(value) || value < 0) return "#64748b";
+    if (value <= 15) return "#16a34a";
+    if (value <= 25) return "#eab308";
+    if (value <= 37.5) return "#f97316";
+    if (value <= 75) return "#dc2626";
+    return "#7e22ce";
+}
+
 function getGISMarkerColor(feature) {
-    if (feature.properties.project_core_station) return "#7c3aed";
+    const p = feature.properties || {};
+
+    if (p.project_core_station) {
+        const reading = getGISPM25Reading(p);
+        if (reading && Number.isFinite(reading.pm25)) {
+            return getGISPM25Color(reading.pm25);
+        }
+    }
 
     const freshness = getGISFreshness(feature);
     if (freshness === "recent") return "#16a34a";
@@ -189,14 +261,23 @@ function buildGISPopup(p) {
         .map(value => `<span class="gis-popup-tag">${escapeHTML(value.trim().toUpperCase())}</span>`)
         .join(" ");
 
+    const reading = p.project_core_station ? getGISPM25Reading(p) : null;
+    const pm25HTML = reading && Number.isFinite(reading.pm25)
+        ? `<div><b>PM2.5:</b> <strong style="color:${getGISPM25Color(reading.pm25)}">${reading.pm25.toFixed(2)} µg/m³</strong></div>
+           <div><b>Thời điểm đo:</b> ${escapeHTML(reading.time || "Chưa rõ")}</div>`
+        : (p.project_core_station
+            ? '<div><b>PM2.5:</b> Chưa có dữ liệu đo</div>'
+            : "");
+
     return `
         <div class="gis-popup">
             <strong>${escapeHTML(p.name || "Không có tên")}</strong>
             ${p.project_core_station ? '<div class="gis-popup-core">Trạm nghiên cứu của dự án</div>' : ""}
+            ${pm25HTML}
             <div><b>Location ID:</b> ${escapeHTML(p.location_id)}</div>
             <div><b>Đơn vị:</b> ${escapeHTML(p.provider || p.owner || "Chưa rõ")}</div>
             <div><b>Thông số:</b><br>${parameters}</div>
-            <div><b>Cập nhật cuối:</b> ${escapeHTML(p.datetime_last || "Chưa có thông tin")}</div>
+            <div><b>Cập nhật cuối metadata:</b> ${escapeHTML(p.datetime_last || "Chưa có thông tin")}</div>
             <div><b>Trạng thái metadata:</b> ${freshnessLabel}</div>
             <div><b>Tọa độ:</b> ${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)}</div>
         </div>
