@@ -3,7 +3,7 @@
 // 1. CẤU HÌNH
 // ==================================================
 
-const API_URL = "http://127.0.0.1:5000/api";
+const API_URL = "/api";
 
 let pm25Chart = null;
 let selectedInputTimestamp = null;
