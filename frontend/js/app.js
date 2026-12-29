@@ -1830,14 +1830,21 @@ async function loadModelEvaluation() {
 
         const charts = result.charts || {};
         const cacheKey = `?v=${Date.now()}`;
+        const API_ORIGIN = new URL(API_URL, window.location.href).origin;
 
         const multi = document.getElementById("multiclassConfusionImage");
         const binaryDefault = document.getElementById("binaryDefaultImage");
         const binaryOptimal = document.getElementById("binaryOptimalImage");
 
-        if (multi) multi.src = charts.multiclass + cacheKey;
-        if (binaryDefault) binaryDefault.src = charts.binary_default + cacheKey;
-        if (binaryOptimal) binaryOptimal.src = charts.binary_optimal + cacheKey;
+        if (multi && charts.multiclass) {
+            multi.src = `${API_ORIGIN}${charts.multiclass}${cacheKey}`;
+        }
+        if (binaryDefault && charts.binary_default) {
+            binaryDefault.src = `${API_ORIGIN}${charts.binary_default}${cacheKey}`;
+        }
+        if (binaryOptimal && charts.binary_optimal) {
+            binaryOptimal.src = `${API_ORIGIN}${charts.binary_optimal}${cacheKey}`;
+        }
 
         const config = result.threshold_config || {};
         const label = document.getElementById("optimalThresholdLabel");

@@ -1471,18 +1471,6 @@ def get_gis_boundaries():
             "message": "Không thể đọc dữ liệu ranh giới hành chính.",
             "error": str(error)
         }), 500
-
-
-
-if __name__ == "__main__":
-
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
-    )
-
-
 # ==================================================
 # MODEL EVALUATION: XGBOOST / LSTM / GRU
 # ==================================================
@@ -1582,3 +1570,11 @@ def get_model_evaluation_chart(filename):
         }), 404
 
     return send_from_directory(CONFUSION_DIR, filename)
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
