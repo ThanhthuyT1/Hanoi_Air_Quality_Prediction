@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 import json
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
 
@@ -277,6 +277,7 @@ def get_latest_25_hours(station_id):
         "values": values,
         "timestamp": latest_time.isoformat(),
         "latest_time": latest_time,
+        "measurement_end_time": latest_time + timedelta(hours=1),
         "target_time": target_time,
         "age_hours": age_hours
     }
@@ -517,6 +518,9 @@ def get_stations():
             "status_label": status_label,
             "status_message": status_message,
             "latest_time": latest_time.isoformat(),
+            "measurement_end_time": (
+                latest_time + timedelta(hours=1)
+            ).isoformat(),
             "age_hours": round(max(age_hours, 0), 2)
         })
 
@@ -1340,6 +1344,9 @@ def predict():
             "air_quality_level": air_quality["level"],
             "unit": "µg/m³",
             "measurement_time": data_timestamp,
+            "measurement_end_time": (
+                live_data["measurement_end_time"].isoformat()
+            ),
             "prediction_time": prediction_time.isoformat(),
             "target_time": target_time.isoformat(),
             "data_timestamp": data_timestamp,
@@ -1474,3 +1481,104 @@ if __name__ == "__main__":
         port=5000,
         debug=True
     )
+
+
+# ==================================================
+# MODEL EVALUATION: XGBOOST / LSTM / GRU
+# ==================================================
+
+MODEL_EVALUATION_DIR = os.path.join(
+    BASE_DIR, "results", "deep_learning"
+)
+
+CONFUSION_DIR = os.path.join(
+    BASE_DIR, "results", "confusion_matrix"
+)
+
+
+@app.route("/api/model-evaluation", methods=["GET"])
+def get_model_evaluation():
+    try:
+        comparison_path = os.path.join(
+            MODEL_EVALUATION_DIR, "fair_test_comparison.csv"
+        )
+        threshold_path = os.path.join(
+            CONFUSION_DIR, "threshold_comparison.csv"
+        )
+        xgb_path = os.path.join(
+            BASE_DIR, "results", "tuned_model_test_predictions.csv"
+        )
+        common_path = os.path.join(
+            MODEL_EVALUATION_DIR, "fair_test_predictions.csv"
+        )
+        config_path = os.path.join(
+            CONFUSION_DIR, "threshold_config.json"
+        )
+
+        required = [
+            comparison_path, threshold_path,
+            xgb_path, common_path, config_path
+        ]
+
+        missing = [p for p in required if not os.path.isfile(p)]
+        if missing:
+            return jsonify({
+                "success": False,
+                "message": "Thiếu file đánh giá: " +
+                           ", ".join(os.path.basename(p) for p in missing)
+            }), 404
+
+        comparison = pd.read_csv(comparison_path)
+        threshold = pd.read_csv(threshold_path)
+        xgb_test = pd.read_csv(xgb_path)
+        common_test = pd.read_csv(common_path)
+
+        with open(config_path, encoding="utf-8") as f:
+            config = json.load(f)
+
+        return jsonify({
+            "success": True,
+            "independent_xgboost": {
+                "samples": int(len(xgb_test)),
+                "description": "XGBoost Tuned đánh giá độc lập trên tập Test."
+            },
+            "common_comparison": {
+                "samples": int(len(common_test)),
+                "models": comparison.replace(
+                    {float("nan"): None}
+                ).to_dict(orient="records")
+            },
+            "threshold_comparison": threshold.replace(
+                {float("nan"): None}
+            ).to_dict(orient="records"),
+            "threshold_config": config,
+            "charts": {
+                "multiclass": "/api/model-evaluation/chart/multiclass_test_default.png",
+                "binary_default": "/api/model-evaluation/chart/binary_test_default.png",
+                "binary_optimal": "/api/model-evaluation/chart/binary_test_optimal.png"
+            }
+        })
+
+    except Exception:
+        app.logger.exception("Model evaluation API error")
+        return jsonify({
+            "success": False,
+            "message": "Không thể tải dữ liệu đánh giá mô hình."
+        }), 500
+
+
+@app.route("/api/model-evaluation/chart/<filename>", methods=["GET"])
+def get_model_evaluation_chart(filename):
+    allowed = {
+        "multiclass_test_default.png",
+        "binary_test_default.png",
+        "binary_test_optimal.png"
+    }
+
+    if filename not in allowed:
+        return jsonify({
+            "success": False,
+            "message": "Biểu đồ không hợp lệ."
+        }), 404
+
+    return send_from_directory(CONFUSION_DIR, filename)

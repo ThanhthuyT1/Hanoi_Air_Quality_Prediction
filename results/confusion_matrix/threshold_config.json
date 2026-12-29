@@ -1,0 +1,22 @@
+{
+  "default_threshold": 25.0,
+  "optimal_threshold": 30.489734649658203,
+  "optimization_metric": "F1-score",
+  "optimization_dataset": "Validation",
+  "positive_class": "PM2.5 > 25 µg/m³",
+  "multiclass_default_thresholds": [
+    25,
+    50,
+    80,
+    150,
+    250
+  ],
+  "multiclass_labels": [
+    "Tốt",
+    "Trung bình",
+    "Kém",
+    "Xấu",
+    "Rất xấu",
+    "Nguy hại"
+  ]
+}

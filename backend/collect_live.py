@@ -67,7 +67,7 @@ def main():
     apply_mode = "--apply" in sys.argv
 
     now = datetime.now(timezone.utc)
-    start = now - timedelta(days=7)
+    fallback_start = now - timedelta(days=7)
 
     conn = sqlite3.connect(DB_PATH, timeout=20)
 
@@ -77,6 +77,20 @@ def main():
 
         for sensor_id, name in SENSORS.items():
             print(f"\nĐang xử lý: {name} ({sensor_id})")
+
+            # Truy vấn tăng dần: lấy lùi 6 giờ từ bản ghi mới nhất
+            # để bổ sung các phép đo OpenAQ cập nhật trễ.
+            latest_row = conn.execute(
+                "SELECT MAX(datetime_utc) FROM pm25_hourly WHERE sensor_id = ?",
+                (sensor_id,)
+            ).fetchone()
+
+            if latest_row and latest_row[0]:
+                start = parse_utc(latest_row[0]) - timedelta(hours=6)
+            else:
+                start = fallback_start
+
+            print("Thời điểm bắt đầu truy vấn:", start.isoformat())
 
             records = fetch_sensor(sensor_id, start, now)
             valid = {}

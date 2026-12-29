@@ -33,6 +33,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadStations();
 
+    await loadModelEvaluation();
+
     // Đồng bộ dữ liệu live định kỳ từ VPS về SQLite local
     syncLiveDataFromVPS();
     setInterval(syncLiveDataFromVPS, 60 * 1000);
@@ -175,8 +177,13 @@ async function loadStations() {
 
                 statusInfo.textContent =
                     `${station.status_message} ` +
-                    `Thời điểm đo gần nhất: ${
-                        formatDateTime(station.latest_time)
+                    `Thời điểm kết thúc khoảng đo: ${
+                        formatDateTime(
+                            new Date(
+                                new Date(station.latest_time).getTime()
+                                + 60 * 60 * 1000
+                            ).toISOString()
+                        )
                     }. ` +
                     `Đã qua ${station.age_hours.toFixed(2)} giờ.`;
 
@@ -1207,7 +1214,17 @@ async function loadLatestValues(options = {}) {
             showNotification(
                 `Đã lấy thành công 25 giờ dữ liệu liên tiếp.\n\n` +
                 `Trạm: ${result.station_name}\n` +
-                `Thời điểm mới nhất: ${formattedTime}\n` +
+                `Khoảng đo gần nhất: ${
+                    formatDateTime(
+                        latestTime.toISOString()
+                    )
+                } – ${
+                    formatDateTime(
+                        new Date(
+                            latestTime.getTime() + 60 * 60 * 1000
+                        ).toISOString()
+                    )
+                }\n` +
                 `Nguồn: ${result.data_source}`
             );
         }
@@ -1410,7 +1427,7 @@ async function predictPM25() {
 
         if (predictionPeriodLabel) {
             predictionPeriodLabel.textContent =
-                `PM2.5 dự báo trong khoảng ${formatHour(targetStart)}–${formatHour(targetEnd)} ngày ${formatDate(targetStart)}`;
+                `Dự báo PM2.5 trung bình trong khoảng ${formatHour(targetStart)}–${formatHour(targetEnd)} ngày ${formatDate(targetStart)}`;
         }
 
         // Hiển thị giá trị dự đoán
@@ -1477,7 +1494,7 @@ async function predictPM25() {
                 </p>
 
                 <small style="color: #64748b;">
-                    Phân loại tham khảo theo nồng độ PM2.5 dự báo trong khoảng thời gian trên, không phải VN_AQI chính thức.
+                    Phân loại tham khảo theo nồng độ PM2.5 dự báo tại mốc thời gian trên, không phải VN_AQI chính thức.
                 </small>
 
             </div>
@@ -1492,14 +1509,14 @@ async function predictPM25() {
             </p>
 
             <p>
-                <strong>PM2.5 hiện tại:</strong>
+                <strong>PM2.5 trung bình thực tế (${formatHour(new Date(result.measurement_time))}–${formatHour(new Date(result.measurement_end_time))}):</strong>
                 ${Number(result.current_pm25).toFixed(2)}
                 µg/m³
             </p>
 
             <p>
-                <strong>Thời điểm đo gần nhất:</strong>
-                ${escapeHTML(formatDateTime(result.measurement_time))}
+                <strong>Thời điểm kết thúc khoảng đo:</strong>
+                ${escapeHTML(formatDateTime(result.measurement_end_time))}
             </p>
 
             <p>
@@ -1509,7 +1526,8 @@ async function predictPM25() {
 
             <p>
                 <strong>Khoảng thời gian dự báo:</strong>
-                ${formatHour(targetStart)}–${formatHour(targetEnd)} ngày ${formatDate(targetStart)}
+                ${formatHour(targetStart)}–${formatHour(targetEnd)}
+                ngày ${formatDate(targetStart)}
             </p>
 
             <p>
@@ -1598,7 +1616,14 @@ async function refreshCurrentStationStatus() {
         if (station.latest_time && station.age_hours !== null) {
             statusInfo.textContent =
                 `${station.status_message} ` +
-                `Thời điểm đo gần nhất: ${formatDateTime(station.latest_time)}. ` +
+                `Thời điểm kết thúc khoảng đo: ${
+                    formatDateTime(
+                        new Date(
+                            new Date(station.latest_time).getTime()
+                            + 60 * 60 * 1000
+                        ).toISOString()
+                    )
+                }. ` +
                 `Đã qua ${Number(station.age_hours).toFixed(2)} giờ.`;
         } else {
             statusInfo.textContent = station.status_message;
@@ -1779,4 +1804,152 @@ function escapeHTML(value) {
         }
     );
 
+}
+
+
+// ==================================================
+// ADVANCED MODEL EVALUATION
+// ==================================================
+
+let recurrentMetricsChart = null;
+
+async function loadModelEvaluation() {
+    const errorBox = document.getElementById("modelEvaluationError");
+    if (!document.getElementById("advancedModelEvaluation")) return;
+
+    try {
+        const response = await fetch(`${API_URL}/model-evaluation`);
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Không tải được kết quả đánh giá.");
+        }
+
+        renderRecurrentComparison(result.common_comparison);
+        renderThresholdComparison(result.threshold_comparison);
+
+        const charts = result.charts || {};
+        const cacheKey = `?v=${Date.now()}`;
+
+        const multi = document.getElementById("multiclassConfusionImage");
+        const binaryDefault = document.getElementById("binaryDefaultImage");
+        const binaryOptimal = document.getElementById("binaryOptimalImage");
+
+        if (multi) multi.src = charts.multiclass + cacheKey;
+        if (binaryDefault) binaryDefault.src = charts.binary_default + cacheKey;
+        if (binaryOptimal) binaryOptimal.src = charts.binary_optimal + cacheKey;
+
+        const config = result.threshold_config || {};
+        const label = document.getElementById("optimalThresholdLabel");
+
+        if (label) {
+            label.textContent =
+                `Ngưỡng tối ưu: ${Number(config.optimal_threshold).toFixed(2)} µg/m³`;
+        }
+
+        if (errorBox) errorBox.classList.add("d-none");
+
+    } catch (error) {
+        console.error("Model evaluation error:", error);
+        if (errorBox) {
+            errorBox.textContent =
+                "Không thể tải dữ liệu đánh giá mô hình: " + error.message;
+            errorBox.classList.remove("d-none");
+        }
+    }
+}
+
+function renderRecurrentComparison(data) {
+    const body = document.getElementById("recurrentComparisonBody");
+    const samples = document.getElementById("commonTestSamples");
+    if (!body || !data) return;
+
+    if (samples) samples.textContent = `${data.samples} mẫu Test chung`;
+
+    const models = data.models || [];
+    const best = [...models].sort(
+        (a, b) => Number(a.RMSE) - Number(b.RMSE)
+    )[0];
+
+    body.innerHTML = models.map(item => {
+        const isBest = item.Model === best?.Model;
+        return `
+            <tr class="${isBest ? "evaluation-best-row" : ""}">
+                <td>
+                    ${escapeHTML(item.Model)}
+                    ${isBest ? '<span class="best-label">RMSE tốt nhất</span>' : ""}
+                </td>
+                <td>${Number(item.MAE).toFixed(4)}</td>
+                <td>${Number(item.RMSE).toFixed(4)}</td>
+                <td>${Number(item.R2).toFixed(4)}</td>
+            </tr>
+        `;
+    }).join("");
+
+    renderRecurrentMetricsChart(models);
+}
+
+function renderRecurrentMetricsChart(models) {
+    const canvas = document.getElementById("recurrentMetricsChart");
+    if (!canvas || typeof Chart === "undefined") return;
+
+    if (recurrentMetricsChart) recurrentMetricsChart.destroy();
+
+    recurrentMetricsChart = new Chart(canvas, {
+        type: "bar",
+        data: {
+            labels: models.map(item => item.Model),
+            datasets: [
+                {
+                    label: "MAE",
+                    data: models.map(item => Number(item.MAE)),
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 5
+                },
+                {
+                    label: "RMSE",
+                    data: models.map(item => Number(item.RMSE)),
+                    backgroundColor: "#f59e0b",
+                    borderRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { position: "bottom" }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "PM2.5 (µg/m³)"
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderThresholdComparison(data) {
+    const body = document.getElementById("thresholdComparisonBody");
+    if (!body) return;
+
+    const rows = (data || []).filter(item => item.Dataset === "Test");
+
+    body.innerHTML = rows.map(item => `
+        <tr>
+            <td>
+                ${escapeHTML(item.Threshold_Type)}
+                <br><small>${Number(item.Threshold_ug_m3).toFixed(2)} µg/m³</small>
+            </td>
+            <td>${(Number(item.Accuracy) * 100).toFixed(2)}%</td>
+            <td>${(Number(item.Precision) * 100).toFixed(2)}%</td>
+            <td>${(Number(item.Recall) * 100).toFixed(2)}%</td>
+            <td>${(Number(item.F1) * 100).toFixed(2)}%</td>
+        </tr>
+    `).join("");
 }

@@ -9,8 +9,11 @@ let gisGeoJsonFeatures = [];
 let gisPM25BySensor = {};
 let gisMarkersLayer = null;
 let gisBufferCircle = null;
+let gisBufferLocationIds = new Set();
 let gisSelectedBufferFeature = null;
 let gisMapClickMarker = null;
+let gisRouteLayer = null;
+let gisStraightLineLayer = null;
 let gisWardBoundaryLayer = null;
 let gisWardBoundaryFeatures = [];
 let gisWardDensityVisible = false;
@@ -231,12 +234,16 @@ function renderGISMarkers() {
         const [longitude, latitude] = feature.geometry.coordinates;
         const core = Boolean(p.project_core_station);
 
+        const insideBuffer = gisBufferLocationIds.has(
+            Number(p.location_id)
+        );
+
         const marker = L.circleMarker([latitude, longitude], {
-            radius: core ? 9 : 6,
-            color: core ? "#4c1d95" : "#ffffff",
-            weight: core ? 3 : 1.5,
-            fillColor: getGISMarkerColor(feature),
-            fillOpacity: 0.9
+            radius: insideBuffer ? 10 : (core ? 9 : 6),
+            color: insideBuffer ? "#7c3aed" : (core ? "#4c1d95" : "#ffffff"),
+            weight: insideBuffer ? 3 : (core ? 3 : 1.5),
+            fillColor: insideBuffer ? "#a855f7" : getGISMarkerColor(feature),
+            fillOpacity: 0.95
         });
 
         marker.bindPopup(buildGISPopup(p), { maxWidth: 310 });
@@ -302,10 +309,13 @@ function populateGISBufferSelect() {
         }).join("");
 }
 
+
+
 function drawGISBuffer() {
     const select = document.getElementById("gisBufferStation");
     const radiusSelect = document.getElementById("gisBufferRadius");
     const info = document.getElementById("gisBufferInfo");
+
     if (!select || !radiusSelect || !info) return;
 
     const locationId = Number(select.value);
@@ -319,25 +329,86 @@ function drawGISBuffer() {
     }
 
     const radius = Number(radiusSelect.value);
+    const radiusKm = radius / 1000;
     const [longitude, latitude] = feature.geometry.coordinates;
 
     clearGISBuffer();
     gisSelectedBufferFeature = feature;
+
     gisBufferCircle = L.circle([latitude, longitude], {
-        radius,
+        radius: radius,
         color: "#2563eb",
         weight: 2,
         fillColor: "#60a5fa",
         fillOpacity: 0.16
     }).addTo(gisMapInstance);
 
-    gisMapInstance.fitBounds(gisBufferCircle.getBounds(), { padding: [25, 25] });
+    // Tính khoảng cách từ tâm Buffer đến tất cả địa điểm OpenAQ
+    const results = gisGeoJsonFeatures.map(item => {
+        const [lon, lat] = item.geometry.coordinates;
+        const distance = gisHaversineKm(latitude, longitude, lat, lon);
+
+        return {
+            feature: item,
+            distance,
+            inside: distance <= radiusKm
+        };
+    });
+
+    const inside = results
+        .filter(item => item.inside)
+        .sort((a, b) => a.distance - b.distance);
+
+    const outsideCount = results.length - inside.length;
+
+    // Lưu ID để tô màu các điểm nằm trong vùng đệm
+    gisBufferLocationIds = new Set(
+        inside.map(item => Number(item.feature.properties.location_id))
+    );
+
+    renderGISMarkers();
+
+    gisMapInstance.fitBounds(
+        gisBufferCircle.getBounds(),
+        { padding: [25, 25] }
+    );
+
+    const rows = inside.map(item => {
+        const p = item.feature.properties;
+
+        return `
+            <div style="padding:7px 0;border-bottom:1px solid #e2e8f0;">
+                <strong>${escapeHTML(p.name || "Không có tên")}</strong>
+                <div style="font-size:12px;color:#64748b;">
+                    Location ID: ${escapeHTML(p.location_id)}<br>
+                    Khoảng cách: <b>${item.distance.toFixed(2)} km</b>
+                </div>
+            </div>
+        `;
+    }).join("");
 
     info.innerHTML = `
-        <strong>${escapeHTML(feature.properties.name || "Địa điểm đã chọn")}</strong><br>
-        Bán kính vùng đệm: <b>${radius.toLocaleString("vi-VN")} m</b><br>
-        Diện tích hình tròn lý thuyết: <b>${(Math.PI * radius * radius / 1000000).toFixed(3)} km²</b>.
-        <small>Vùng đệm hiển thị theo khoảng cách địa lý quanh điểm, chưa phải vùng phục vụ theo mạng lưới đường.</small>
+        <strong>${escapeHTML(feature.properties.name || "Địa điểm đã chọn")}</strong>
+        <div class="mt-2">
+            Bán kính Buffer: <b>${radius.toLocaleString("vi-VN")} m</b><br>
+            Tổng địa điểm: <b>${results.length}</b><br>
+            <span style="color:#16a34a">
+                Nằm trong vùng đệm: <b>${inside.length}</b>
+            </span><br>
+            <span style="color:#64748b">
+                Nằm ngoài vùng đệm: <b>${outsideCount}</b>
+            </span>
+        </div>
+        <hr>
+        <strong>Danh sách địa điểm trong vùng đệm</strong>
+        <div style="max-height:220px;overflow-y:auto;margin-top:8px;">
+            ${rows || "<p>Không có địa điểm quan trắc nào trong vùng đệm.</p>"}
+        </div>
+        <small class="gis-analysis-note">
+            Khoảng cách được tính bằng công thức Haversine,
+            là khoảng cách đường chim bay, không phải khoảng cách đường giao thông.
+            Buffer không thể hiện vùng ảnh hưởng ô nhiễm.
+        </small>
     `;
 }
 
@@ -345,22 +416,37 @@ function clearGISBuffer() {
     if (gisBufferCircle && gisMapInstance) {
         gisMapInstance.removeLayer(gisBufferCircle);
     }
+
     gisBufferCircle = null;
+    gisSelectedBufferFeature = null;
+    gisBufferLocationIds.clear();
+
+    if (gisMarkersLayer) renderGISMarkers();
+
     const info = document.getElementById("gisBufferInfo");
     if (info) info.textContent = "Đã xóa vùng đệm.";
 }
 
+
 function handleGISMapClick(event) {
     if (!gisGeoJsonFeatures.length) return;
+
+    // Xóa tuyến đường cũ khi chọn vị trí mới
+    clearGISRoute(false);
 
     let nearest = null;
     let minDistance = Infinity;
 
     gisGeoJsonFeatures.forEach(feature => {
         const [longitude, latitude] = feature.geometry.coordinates;
+
         const distance = gisHaversineKm(
-            event.latlng.lat, event.latlng.lng, latitude, longitude
+            event.latlng.lat,
+            event.latlng.lng,
+            latitude,
+            longitude
         );
+
         if (distance < minDistance) {
             minDistance = distance;
             nearest = feature;
@@ -369,18 +455,287 @@ function handleGISMapClick(event) {
 
     if (!nearest) return;
 
-    if (gisMapClickMarker) gisMapInstance.removeLayer(gisMapClickMarker);
-    gisMapClickMarker = L.marker(event.latlng).addTo(gisMapInstance)
-        .bindPopup("Vị trí bạn vừa chọn").openPopup();
+    if (gisMapClickMarker) {
+        gisMapInstance.removeLayer(gisMapClickMarker);
+    }
+
+    const origin = {
+        lat: event.latlng.lat,
+        lon: event.latlng.lng
+    };
+
+    gisMapClickMarker = L.marker(event.latlng)
+        .addTo(gisMapInstance)
+        .bindPopup("Vị trí bắt đầu")
+        .openPopup();
 
     const p = nearest.properties;
+    const [destLon, destLat] = nearest.geometry.coordinates;
+
+    // Xóa đường chim bay cũ
+    if (gisStraightLineLayer) {
+        gisMapInstance.removeLayer(gisStraightLineLayer);
+        gisStraightLineLayer = null;
+    }
+
+    // Vẽ đường thẳng màu đỏ đến điểm quan trắc gần nhất
+    gisStraightLineLayer = L.polyline(
+        [
+            [event.latlng.lat, event.latlng.lng],
+            [destLat, destLon]
+        ],
+        {
+            color: "#dc2626",
+            weight: 3,
+            opacity: 0.95,
+            dashArray: "8, 6"
+        }
+    ).addTo(gisMapInstance);
+
+    gisStraightLineLayer.bindTooltip(
+        `Đường chim bay: ${minDistance.toFixed(2)} km`,
+        { sticky: true }
+    );
+
     const info = document.getElementById("gisNearestInfo");
+
     if (info) {
         info.innerHTML = `
-            <strong>${escapeHTML(p.name || "Địa điểm gần nhất")}</strong><br>
-            Khoảng cách đường chim bay: <b>${minDistance.toFixed(2)} km</b><br>
+            <strong>${escapeHTML(p.name || "Địa điểm gần nhất")}</strong>
+            <br>
+            Khoảng cách đường chim bay:
+            <b>${minDistance.toFixed(2)} km</b>
+            <br>
             Location ID: ${escapeHTML(p.location_id)}
+            <hr>
+            <strong>Chỉ đường đến địa điểm này</strong>
+            <p style="font-size:12px;color:#64748b;margin:5px 0 10px;">
+                Chọn phương thức di chuyển:
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button"
+                    class="btn btn-success btn-sm"
+                    data-gis-route-mode="foot">
+                    <i class="bi bi-person-walking"></i> Đi bộ
+                </button>
+                <button type="button"
+                    class="btn btn-primary btn-sm"
+                    data-gis-route-mode="car">
+                    <i class="bi bi-car-front"></i> Xe máy/ô tô
+                </button>
+            </div>
+            <div id="gisRouteInfo" class="mt-3">
+                Chưa tính tuyến đường.
+            </div>
         `;
+
+        info.querySelectorAll("[data-gis-route-mode]").forEach(button => {
+            button.addEventListener("click", () => {
+                const mode = button.dataset.gisRouteMode;
+
+                calculateGISRoute(
+                    mode,
+                    origin,
+                    {
+                        lat: destLat,
+                        lon: destLon
+                    },
+                    p.name || "Địa điểm quan trắc"
+                );
+            });
+        });
+    }
+}
+
+
+// ==================================================
+// GIS ROUTING - OPENSTREETMAP / OSRM
+// ==================================================
+
+async function calculateGISRoute(mode, origin, destination, destinationName) {
+    const info = document.getElementById("gisRouteInfo");
+    if (!info) return;
+
+    const hosts = {
+        foot: "https://routing.openstreetmap.de/routed-foot",
+        car: "https://routing.openstreetmap.de/routed-car"
+    };
+
+    const host = hosts[mode];
+
+    if (!host) return;
+
+    info.textContent = "Đang tính tuyến đường, vui lòng chờ...";
+
+    const start = `${origin.lon},${origin.lat}`;
+    const end = `${destination.lon},${destination.lat}`;
+
+    const url =
+        `${host}/route/v1/driving/${start};${end}` +
+        "?overview=full&geometries=geojson&steps=true";
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`Dịch vụ định tuyến trả về HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.code !== "Ok" || !data.routes?.length) {
+            throw new Error("Không tìm được tuyến đường phù hợp.");
+        }
+
+        const route = data.routes[0];
+
+        // Xóa tuyến cũ
+        if (gisRouteLayer) {
+            gisMapInstance.removeLayer(gisRouteLayer);
+        }
+
+        gisRouteLayer = L.layerGroup().addTo(gisMapInstance);
+
+        // Vẽ tuyến đường thực tế
+        const routeLine = L.geoJSON(route.geometry, {
+            style: {
+                color: mode === "foot" ? "#16a34a" : "#2563eb",
+                weight: 6,
+                opacity: 0.85
+            }
+        }).addTo(gisRouteLayer);
+
+        // Đánh dấu điểm đến
+        L.marker([destination.lat, destination.lon])
+            .bindPopup(`<strong>${escapeHTML(destinationName)}</strong>`)
+            .addTo(gisRouteLayer);
+
+        // Căn bản đồ vừa tuyến đường
+        gisMapInstance.fitBounds(routeLine.getBounds(), {
+            padding: [35, 35]
+        });
+
+        const distanceKm = route.distance / 1000;
+        const durationMin = route.duration / 60;
+
+        const distanceText = distanceKm < 1
+            ? `${Math.round(route.distance)} mét`
+            : `${distanceKm.toFixed(2)} km`;
+
+        const durationText = durationMin < 1
+            ? `${Math.round(route.duration)} giây`
+            : `${Math.round(durationMin)} phút`;
+
+        const steps = (route.legs || [])
+            .flatMap(leg => leg.steps || []);
+
+        const instructions = steps.map((step, index) => {
+            const maneuver = step.maneuver || {};
+            const type = maneuver.type || "";
+            const modifier = maneuver.modifier || "";
+            const road = step.name || "Đường không có tên";
+
+            const actionLabels = {
+                depart: "Bắt đầu di chuyển",
+                arrive: "Đã đến đích",
+                turn: "Rẽ",
+                "new name": "Tiếp tục đi",
+                "continue": "Tiếp tục đi",
+                merge: "Nhập vào",
+                "on ramp": "Đi lên đường dẫn",
+                "off ramp": "Đi xuống đường dẫn",
+                fork: "Tại ngã rẽ",
+                roundabout: "Đi vào vòng xuyến",
+                rotary: "Đi vào vòng xuyến",
+                "end of road": "Đến cuối đường"
+            };
+
+            const directionLabels = {
+                left: "sang trái",
+                right: "sang phải",
+                straight: "thẳng",
+                "slight left": "chếch trái",
+                "slight right": "chếch phải",
+                "sharp left": "ngoặt trái",
+                "sharp right": "ngoặt phải",
+                uturn: "quay đầu"
+            };
+
+            const action = actionLabels[type] || "Di chuyển";
+            const direction = directionLabels[modifier]
+                ? ` ${directionLabels[modifier]}`
+                : "";
+
+            const meters = step.distance || 0;
+            const stepDistance = meters >= 1000
+                ? `${(meters / 1000).toFixed(2)} km`
+                : `${Math.round(meters)} m`;
+
+            return `
+                <li style="padding:5px 0;">
+                    <b>${index + 1}. ${action}${direction}</b>
+                    ${escapeHTML(road)}
+                    <span style="color:#64748b;">(${stepDistance})</span>
+                </li>
+            `;
+        }).join("");
+
+        info.innerHTML = `
+            <div style="padding:10px;background:#f1f5f9;border-radius:8px;">
+                <strong>${mode === "foot" ? "🚶 Tuyến đường đi bộ" : "🚗 Tuyến đường xe cơ giới"}</strong>
+                <div class="mt-2">
+                    Khoảng cách: <b>${distanceText}</b><br>
+                    Thời gian dự kiến: <b>${durationText}</b>
+                </div>
+                <div class="mt-2">
+                    Điểm đến: <b>${escapeHTML(destinationName)}</b>
+                </div>
+            </div>
+            <details class="mt-3">
+                <summary><b>Hướng dẫn di chuyển từng bước</b></summary>
+                <ol style="padding-left:20px;margin-top:10px;">
+                    ${instructions || "<li>Không có hướng dẫn chi tiết.</li>"}
+                </ol>
+            </details>
+            <button type="button"
+                id="gisClearRoute"
+                class="btn btn-outline-secondary btn-sm mt-2">
+                Xóa tuyến đường
+            </button>
+            <small class="d-block mt-2 text-muted">
+                Tuyến đường sử dụng dữ liệu OpenStreetMap và dịch vụ OSRM.
+                Thời gian là ước tính, không phản ánh giao thông thời gian thực.
+            </small>
+        `;
+
+        document.getElementById("gisClearRoute")
+            ?.addEventListener("click", () => clearGISRoute());
+
+    } catch (error) {
+        console.error("GIS routing error:", error);
+
+        info.innerHTML = `
+            <div class="text-danger">
+                Không thể tìm tuyến đường: ${escapeHTML(error.message)}
+            </div>
+            <small>
+                Bạn có thể thử lại sau hoặc kiểm tra kết nối Internet.
+            </small>
+        `;
+    }
+}
+
+
+function clearGISRoute(clearInfo = true) {
+    if (gisRouteLayer && gisMapInstance) {
+        gisMapInstance.removeLayer(gisRouteLayer);
+    }
+
+    gisRouteLayer = null;
+
+    if (clearInfo) {
+        const info = document.getElementById("gisRouteInfo");
+        if (info) info.textContent = "Đã xóa tuyến đường.";
     }
 }
 

@@ -306,30 +306,6 @@
             </div>
 
 
-            <!-- CHART -->
-            <div id="recentChartSection" class="section-heading">
-                <div>
-                    <h5>Diễn biến dữ liệu gần nhất</h5>
-                    <p>Biểu đồ phục vụ theo dõi dữ liệu theo trạm</p>
-                </div>
-            </div>
-
-
-            <div class="chart-card mb-4">
-                <div class="chart-header">
-                    <div>
-                        <h6>PM2.5 theo thời gian gần nhất</h6>
-                        <small>Dữ liệu lịch sử kết hợp dữ liệu mới cho chức năng theo dõi</small>
-                    </div>
-                </div>
-
-                <div class="chart-container">
-                    <canvas id="pm25Chart"></canvas>
-                </div>
-            </div>
-
-
-
             <!-- HISTORICAL EXPLORATORY DATA ANALYSIS -->
             <section id="charts" class="eda-section mt-5">
                 <div class="section-heading">
@@ -586,6 +562,32 @@
             </section>
 
 
+            <!-- CHART -->
+            <div id="recentChartSection" class="section-heading">
+                <div>
+                    <h5>Diễn biến dữ liệu gần nhất</h5>
+                    <p>Biểu đồ phục vụ theo dõi dữ liệu theo trạm</p>
+                </div>
+            </div>
+
+
+            <div class="chart-card mb-4">
+                <div class="chart-header">
+                    <div>
+                        <h6>PM2.5 theo thời gian gần nhất</h6>
+                        <small>Dữ liệu lịch sử kết hợp dữ liệu mới cho chức năng theo dõi</small>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="pm25Chart"></canvas>
+                </div>
+            </div>
+
+
+
+
+
             <!-- MODEL EVALUATION -->
             <section id="models" class="mt-5">
 
@@ -638,6 +640,157 @@
             </section>
 
 
+
+
+            <!-- ADVANCED MODEL EVALUATION -->
+            <section id="advancedModelEvaluation" class="mt-5">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>So sánh mô hình Machine Learning và Deep Learning</h5>
+                        <p>Đánh giá các mô hình trên cùng tập dữ liệu kiểm tra</p>
+                    </div>
+                </div>
+
+                <div class="evaluation-note">
+                    <strong>Lưu ý về số lượng mẫu:</strong>
+                    Bảng XGBoost phía trên giữ nguyên kết quả đánh giá độc lập trên
+                    374 mẫu Test. Bảng dưới đây so sánh XGBoost, LSTM và GRU trên
+                    296 mẫu chung mà cả ba mô hình đều dự đoán được.
+                    Vì vậy, hai bảng có mục đích đánh giá khác nhau.
+                </div>
+
+                <div class="model-table mt-3">
+                    <div class="evaluation-table-heading">
+                        <h6>So sánh hiệu suất trên cùng tập Test</h6>
+                        <span id="commonTestSamples">Đang tải...</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mô hình</th>
+                                    <th>MAE ↓</th>
+                                    <th>RMSE ↓</th>
+                                    <th>R² ↑</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recurrentComparisonBody">
+                                <tr><td colspan="4">Đang tải kết quả...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="chart-card mt-3">
+                    <div class="chart-header">
+                        <h6>So sánh MAE và RMSE</h6>
+                        <small>Giá trị càng thấp càng tốt</small>
+                    </div>
+                    <div class="evaluation-chart-container">
+                        <canvas id="recurrentMetricsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="section-heading mt-5">
+                    <div>
+                        <h5>Ma trận nhầm lẫn (Confusion Matrix)</h5>
+                        <p>Phân loại chất lượng PM2.5 theo 6 mức trên tập Test</p>
+                    </div>
+                </div>
+
+                <div class="evaluation-note">
+                    Sử dụng các ngưỡng mặc định 25, 50, 80, 150 và 250 µg/m³.
+                    Đây là phân loại thực nghiệm theo ngưỡng dự án,
+                    không phải phép tính VN_AQI chính thức.
+                </div>
+
+                <div class="chart-card mt-3">
+                    <div class="chart-header">
+                        <h6>Confusion Matrix – 6 mức chất lượng không khí</h6>
+                        <small>374 mẫu Test – XGBoost Tuned</small>
+                    </div>
+                    <div class="evaluation-image-container">
+                        <img id="multiclassConfusionImage"
+                             alt="Confusion Matrix sáu mức chất lượng không khí"
+                             loading="lazy">
+                    </div>
+                </div>
+
+                <div class="section-heading mt-5">
+                    <div>
+                        <h5>Phân tích ngưỡng cảnh báo PM2.5</h5>
+                        <p>So sánh ngưỡng mặc định và ngưỡng tối ưu trên Validation</p>
+                    </div>
+                </div>
+
+                <div class="evaluation-note">
+                    Bài toán nhị phân xác định PM2.5 có vượt 25 µg/m³ hay không.
+                    Ngưỡng tối ưu được lựa chọn theo F1-score trên Validation,
+                    sau đó đánh giá độc lập trên Test.
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-lg-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header">
+                                <h6>Ngưỡng mặc định: 25 µg/m³</h6>
+                                <small>Confusion Matrix trên Test</small>
+                            </div>
+                            <div class="evaluation-image-container">
+                                <img id="binaryDefaultImage"
+                                     alt="Confusion Matrix ngưỡng mặc định"
+                                     loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="chart-card h-100">
+                            <div class="chart-header">
+                                <h6>Ngưỡng tối ưu trên Validation</h6>
+                                <small id="optimalThresholdLabel">Đang tải...</small>
+                            </div>
+                            <div class="evaluation-image-container">
+                                <img id="binaryOptimalImage"
+                                     alt="Confusion Matrix ngưỡng tối ưu"
+                                     loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-table mt-3">
+                    <div class="evaluation-table-heading">
+                        <h6>So sánh chỉ số cảnh báo trên Test</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Ngưỡng</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1-score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="thresholdComparisonBody">
+                                <tr><td colspan="5">Đang tải kết quả...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <p class="evaluation-footnote">
+                    Ngưỡng tối ưu là ngưỡng thực nghiệm cho cảnh báo nhị phân,
+                    không thay thế các ngưỡng phân loại chất lượng không khí
+                    mặc định của hệ thống.
+                </p>
+
+                <div id="modelEvaluationError"
+                     class="alert alert-warning mt-3 d-none"></div>
+            </section>
 
             <!-- GIS: KHONG GIAN QUAN TRAC -->
             <section id="gis" class="gis-section mt-5">
@@ -829,7 +982,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
         crossorigin=""></script>
-<script src="js/gis.js?v=5"></script>
+<script src="js/gis.js?v=8"></script>
 <script src="js/app.js?v=gis-integration-3"></script>
 
 </body>
